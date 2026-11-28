@@ -1,0 +1,11 @@
+key,status,url
+ebadian2026tampered,ok 2251KB,https://aclanthology.org/2026.emnlp-main.1536.pdf
+luo2026automate,not_pdf,https://pmc.ncbi.nlm.nih.gov/articles/PMC13663820/pdf/
+shi2026sdabench,ok 6352KB,https://arxiv.org/pdf/2607.11079
+leban2026causalds,ok 1034KB,https://arxiv.org/pdf/2607.08093
+zhu2026statabench,ok 6867KB,https://arxiv.org/pdf/2606.22977
+zhu2024statqa,ok 1271KB,https://arxiv.org/pdf/2406.07815
+liu2024qrdata,ok 679KB,https://aclanthology.org/2024.findings-acl.548.pdf
+statllm2026,not_pdf,https://www.nature.com/articles/s41597-026-06731-4.pdf
+son2025spot,ok 1467KB,https://arxiv.org/pdf/2505.11855
+repro2026llmanalyses,not_pdf,https://pmc.ncbi.nlm.nih.gov/articles/PMC13576654/pdf/
