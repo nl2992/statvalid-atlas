@@ -18,3 +18,8 @@ The full specification is in [docs/spec.md](docs/spec.md). This file lists the r
 - CI uses mock providers and tiny deterministic simulations only, with no network access.
 - Every run ends with a final status of `READY`, `DIAGNOSTIC_ONLY`, `NOT_MET` or `BLOCKED`, plus the evidence and exact commands.
 - Run Python that reads downloaded or third-party data with `python -I`. Never execute code from `external/` clones.
+
+## Writing and figures (all ACL-27 papers)
+Follow [../STYLE.md](../STYLE.md):
+- **Prose:** goes through the academic-humanizer pass (audit, rewrite, change log; numbers, cites and run IDs untouched).
+- **Figures:** use the figures4papers house style through the vendored `figures/figstyle.py`. Process and component figures follow its *Miscellaneous* schematics: tinted components, block arrows, dashed side signals, lettered panels.
