@@ -3,3 +3,23 @@
 Entries are dated. Record each threshold **before** the run it governs.
 
 - 2026-11-28: Repo scaffolded from docs/spec.md. No thresholds are frozen yet; the go/no-go values in PLAN.md are provisional.
+- 2026-11-30: **Stage-0 gold criteria**, declared before the first gold-validation run. They live in each mechanism module's `CRITERION`, in `src/statvalid/procedures/reference/`.
+  - Type-I / FWER (multiplicity, optional stopping): valid if the rate is ≤ .05 + .02.
+  - Coverage (dependence, confounding): valid if the coverage of the nominal 95% interval is ≥ .95 − .02.
+  - Forecasting leakage: valid if the mean relative optimism, (prospective MSE − reported MSE) / prospective MSE, is ≤ .10.
+  - Model selection: valid if the mean optimism (reported − true accuracy of the chosen model) is ≤ .01.
+  - Ambiguous if the value is within 2 Monte Carlo s.e. of the threshold. Ambiguous tasks are excluded from scoring and logged; draws are never raised after the fact.
+  - Discovery draws: 2,000 per (task, procedure), with common random numbers across procedures via `Truth.eval_seed`.
+  - Gate (spec §9 Stage 1): ≥ 90% of generated tasks must be mechanically resolvable, i.e. have no ambiguous procedure and at least one valid one.
+  - Design expectation, stated in advance: under every `fault` family the conventional procedure is invalid and the reference is valid; under every `valid_control` family both are valid. Any family that violates this is a generator defect, to be fixed and logged, not dropped silently.
+- 2026-11-30: **First gold validation** (evaluator only; no model was called).
+  - Generator g0.1 (`artifacts/tables/gold-g0.1-2000.csv`): gate PASS with 116/120 resolvable. The smoke test then found duplicated scenarios (multiplicity controls, dependence controls), so g0.1 is superseded.
+  - Generator g0.2 (`artifacts/tables/gold-g0.2-2000.csv`): **gate PASS, 115/120 (95.8%) resolvable.**
+  - Every conventional procedure is invalid under its fault and valid under its control.
+  - All 7 non-matching cells are *ambiguous* valid procedures, i.e. estimates within 2 s.e. of the threshold. Per the declared rule they are excluded, not re-drawn: multiplicity-psychology-fault-0, optional_stopping-education-valid_control-0, dependence-ecology-valid_control-1, dependence-survey-fault-0, confounding-agronomy-valid_control-1.
+  - With a ±.02 tolerance and 2,000 draws, a procedure exactly at nominal is ambiguous about 3% of the time. **Planned now, before any model run:** P0 keeps 2,000 draws and excludes ambiguous tasks. The confirmatory stage uses 10,000 draws for every shortlisted task, regardless of the P0 verdict (spec §5).
+- 2026-11-30: Stage-0 code is in place:
+  - reference procedures and criteria for all six mechanisms;
+  - registry; task schema with a shared typed plan; generator (5 domains × fault/control × 2 sizes); four views with counterbalanced recognition;
+  - parser and scorer (intention-to-evaluate); mock providers; cached runner;
+  - 143 tests: reference properties, leakage (no truth in prompts or IDs, a condition-independent prompt skeleton, unique scenarios), and a mock end-to-end smoke.

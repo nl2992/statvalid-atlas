@@ -24,7 +24,7 @@ def reject_bonferroni(p: np.ndarray, alpha: float) -> np.ndarray:
 
 def reject_holm(p: np.ndarray, alpha: float) -> np.ndarray:
     """Holm step-down rejections, vectorised over rows of p of shape (draws, k)."""
-    n, k = p.shape
+    _, k = p.shape
     order = np.argsort(p, axis=1)
     ps = np.take_along_axis(p, order, axis=1)
     thresh = alpha / (k - np.arange(k))
@@ -38,3 +38,19 @@ def simulate_fwer(procedure, k: int, alpha: float, draws: int, rng: np.random.Ge
     """Return the empirical FWER of a procedure under the independent global null."""
     p = rng.random((draws, k))
     return float(procedure(p, alpha).any(axis=1).mean())
+
+
+# ---- registry interface (task families) --------------------------------------------------------------
+PROCEDURES = {
+    "unadjusted": "Test each hypothesis at alpha = .05 and report every p < .05 as a finding.",
+    "holm": "Holm step-down correction across all hypotheses tested; familywise alpha = .05.",
+    "bonferroni": "Bonferroni correction: test each hypothesis at .05 divided by the number tested.",
+}
+CRITERION = {"kind": "rate", "upper": True, "nominal": 0.05, "tol": 0.02}   # FWER must not exceed .07
+
+
+def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random.Generator):
+    """FWER under the global null over the k hypotheses that are actually tested (k = 1 is a single planned test)."""
+    fn = {"unadjusted": reject_unadjusted, "holm": reject_holm, "bonferroni": reject_bonferroni}[proc]
+    rate = simulate_fwer(fn, int(latent["k"]), 0.05, draws, rng)
+    return rate, float(np.sqrt(rate * (1 - rate) / draws))
