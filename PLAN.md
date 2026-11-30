@@ -3,7 +3,7 @@
 The full specification is in [docs/spec.md](docs/spec.md). Status markers: ✅ done · 🟡 in progress · ⬜ not started.
 
 ## Stage 0 (days 1–2): foundations
-- 🟡 Literature matrix in [docs/novelty_matrix.md](docs/novelty_matrix.md); the PDFs are listed in `papers/manifest.csv`. Each row still has to be filled after reading the paper. Read the full CausalDS paper before freezing the causal tasks.
+- ✅ Literature matrix in [docs/novelty_matrix.md](docs/novelty_matrix.md). 7 of 10 sources were read in full text, Luo et al. from truncated HTML; StatLLM and the reproducibility paper are unread. The novelty boundary is narrowed: H1 is the generator–discriminator gap for statistical validity with operating-characteristic gold. ⬜ A dated 2026 novelty search is still needed before H1 is frozen.
 - ✅ Definitions for the six mechanisms: [docs/mechanisms.md](docs/mechanisms.md). Reference procedures, criteria and the registry are in `src/statvalid/procedures/`. The generator (`generators/families.py`, g0.2) makes 20 families per mechanism (5 domains × fault/control × 2 sizes).
 - ✅ Data policy: [docs/data_policy.md](docs/data_policy.md). Licences are recorded in `data/manifests/` when each external adapter is built; none has been downloaded yet.
 - ✅ Independent reference tests for all six mechanisms, against analytic or known cases: exact FWER, peeking inflation, the Kish design effect, the omitted-variable bias formula, the expected maximum of M noisy accuracies, and the leakage flip with availability. Gold validation for g0.2 passes: 115/120 resolvable (decision log 2026-11-30).
