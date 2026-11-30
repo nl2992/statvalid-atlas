@@ -32,3 +32,8 @@ These are deliberate and documented. They will be revisited in Stage 2 (independ
 ## What "valid" means here
 
 A task's gold is the set of registry procedures whose operating characteristic meets the criterion on the evaluator's draws (`statvalid.runner.gold_for`). A procedure is ambiguous when its estimate lies within 2 Monte Carlo s.e. of the threshold. A task is mechanically resolvable when no procedure is ambiguous and at least one is valid. Unresolvable tasks are excluded from scoring and listed, never re-drawn after the fact.
+
+## Known limitations of the scoring (novelty check, 2026-11-30)
+
+- **Validity, not conservatism.** Generation and repair are scored on validity alone. Always choosing the reference procedure passes both fault and control tasks, so the matched controls catch blanket conservatism only in the recognition view. A cost-of-conservatism endpoint will be declared before any model run: unnecessary change in repair on controls, plus power or efficiency loss where a control makes the reference costly. Stage 2 adds such controls.
+- **Constrained generation.** The generation view is constrained selection from an enumerated typed schema, scored on the mechanism's field. A gap measured here is not evidence about unrestricted analysis generation; that needs the free-text or sandboxed-code condition.
