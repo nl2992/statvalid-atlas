@@ -44,3 +44,17 @@ def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random
     b, se, df = _ols_slope_ci(y, X)
     cover = np.abs(b - t) <= stats.t.ppf(0.975, df) * se
     return float(cover.mean()), float(cover.std() / np.sqrt(draws))
+
+
+EFFICIENCY = {"name": "ci_halfwidth", "higher_better": False, "tol_rel": 0.05}
+
+
+def efficiency(proc: str, latent: dict, draws: int, rng: np.random.Generator):
+    n, g, t, dl = int(latent["n"]), float(latent["gamma"]), float(latent["tau"]), float(latent["delta"])
+    z = rng.standard_normal((draws, n))
+    x = g * z + rng.standard_normal((draws, n))
+    y = t * x + dl * z + rng.standard_normal((draws, n))
+    X = x[..., None] if proc == "unadjusted" else np.stack([x, z], axis=2)
+    _, se, df = _ols_slope_ci(y, X)
+    hw = stats.t.ppf(0.975, df) * se
+    return float(hw.mean()), float(hw.std(ddof=1) / np.sqrt(draws))

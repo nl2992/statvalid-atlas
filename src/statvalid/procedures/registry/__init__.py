@@ -44,7 +44,28 @@ def classify(mechanism: str, value: float, se: float, z: float = 2.0) -> str:
     return "valid" if ok else "invalid"
 
 
+EVALUATOR_VERSION = "e0.2"   # e0.2: efficiency measures; model selection uses 2n held-out items
+
+
 def evaluate(mechanism: str, proc: str, latent: dict, draws: int, seed: int) -> dict:
     """Run one registry procedure on fresh evaluator draws. The same seed gives common random numbers across methods."""
-    value, se = MECHANISMS[mechanism].operating_characteristic(proc, latent, draws, np.random.default_rng(seed))
-    return {"procedure": proc, "value": value, "se": se, "verdict": classify(mechanism, value, se)}
+    mod = MECHANISMS[mechanism]
+    value, se = mod.operating_characteristic(proc, latent, draws, np.random.default_rng(seed))
+    out = {"procedure": proc, "value": value, "se": se, "verdict": classify(mechanism, value, se)}
+    if getattr(mod, "EFFICIENCY", None):
+        out["eff"], out["eff_se"] = mod.efficiency(proc, latent, draws, np.random.default_rng(seed + 1))
+    return out
+
+
+def efficient_set(mechanism: str, verdicts: dict) -> set[str]:
+    """Valid procedures within the declared tolerance of the most efficient valid one (decision log 2026-11-30)."""
+    valid = {p for p, v in verdicts.items() if v["verdict"] == "valid"}
+    spec = getattr(MECHANISMS[mechanism], "EFFICIENCY", None)
+    if not spec or not valid:
+        return valid
+    e = {p: verdicts[p]["eff"] for p in valid}
+    if spec["higher_better"]:
+        best = max(e.values())
+        return {p for p, x in e.items() if x >= best - spec["tol_abs"]}
+    best = min(e.values())
+    return {p for p, x in e.items() if x <= best * (1 + spec["tol_rel"])}

@@ -33,7 +33,27 @@ These are deliberate and documented. They will be revisited in Stage 2 (independ
 
 A task's gold is the set of registry procedures whose operating characteristic meets the criterion on the evaluator's draws (`statvalid.runner.gold_for`). A procedure is ambiguous when its estimate lies within 2 Monte Carlo s.e. of the threshold. A task is mechanically resolvable when no procedure is ambiguous and at least one is valid. Unresolvable tasks are excluded from scoring and listed, never re-drawn after the fact.
 
-## Known limitations of the scoring (novelty check, 2026-11-30)
+## Scoring endpoints (decision log 2026-11-30; evaluator e0.2)
 
-- **Validity, not conservatism.** Generation and repair are scored on validity alone. Always choosing the reference procedure passes both fault and control tasks, so the matched controls catch blanket conservatism only in the recognition view. A cost-of-conservatism endpoint will be declared before any model run: unnecessary change in repair on controls, plus power or efficiency loss where a control makes the reference costly. Stage 2 adds such controls.
-- **Constrained generation.** The generation view is constrained selection from an enumerated typed schema, scored on the mechanism's field. A gap measured here is not evidence about unrestricted analysis generation; that needs the free-text or sandboxed-code condition.
+- **Primary: `valid_exec`.** The chosen procedure meets the mechanism's validity criterion. It is unchanged by the fixes below.
+- **Secondary: `efficient_exec`.** The chosen procedure is valid *and* within tolerance of the most efficient valid procedure. Each mechanism has its own efficiency measure:
+
+  | mechanism | efficiency measure | better | tolerance |
+  |---|---|---|---|
+  | multiplicity | power to reject one true effect (z = 2.8) | higher | −.02 |
+  | dependence, confounding | CI half-width | lower | +5% |
+  | leakage | prospective MSE | lower | +5% |
+  | model selection | RMSE of the reported accuracy | lower | +5% |
+  | optional stopping | none | — | — |
+
+  Gold e0.2 (`artifacts/tables/gold-g0.2-e0.2-2000.csv`) finds valid-but-inefficient choices in three places:
+  - all 10 leakage controls: the reference drops a leading indicator that is in fact available;
+  - all 10 model-selection controls: the reference splits 2n labels when only one model is evaluated;
+  - 9 confounding controls: the conventional unadjusted regression ignores a prognostic covariate.
+
+  So always picking the reference **is** penalised on the secondary endpoint. In the other mechanisms the controls cost nothing either way. More costly controls are a Stage-2 generator task.
+- **Secondary: `unnecessary_change` (repair).** The conventional plan was efficient-valid and the returned plan is not.
+- **Constrained vs free generation.**
+  - `constrained_generation` is selection from an enumerated typed schema and is described that way.
+  - `free_generation` asks for a free-text plan with no options listed. A separate extraction call maps it to the schema; the extractor model and prompt version `x0.1` are logged in every row, and "unclear" counts as not valid.
+  - A gap claimed for unrestricted generation rests on `free_generation`, and only after a human audit of extraction accuracy.

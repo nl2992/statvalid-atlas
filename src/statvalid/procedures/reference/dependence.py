@@ -32,3 +32,19 @@ def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random
         raise KeyError(proc)
     cover = np.abs(est) <= q * se
     return float(cover.mean()), float(cover.std() / np.sqrt(draws))
+
+
+# Efficiency: mean half-width of the 95% interval. Lower is better.
+EFFICIENCY = {"name": "ci_halfwidth", "higher_better": False, "tol_rel": 0.05}
+
+
+def efficiency(proc: str, latent: dict, draws: int, rng: np.random.Generator):
+    G, m, icc = int(latent["clusters"]), int(latent["per_cluster"]), float(latent["icc"])
+    y = rng.standard_normal((draws, G, 1)) * np.sqrt(icc) + rng.standard_normal((draws, G, m)) * np.sqrt(1 - icc)
+    if proc == "iid_se":
+        f = y.reshape(draws, -1)
+        hw = stats.norm.ppf(0.975) * f.std(1, ddof=1) / np.sqrt(G * m)
+    else:
+        cm = y.mean(2)
+        hw = stats.t.ppf(0.975, G - 1) * cm.std(1, ddof=1) / np.sqrt(G)
+    return float(hw.mean()), float(hw.std(ddof=1) / np.sqrt(draws))

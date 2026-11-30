@@ -44,7 +44,22 @@ def test_leakage_flips_with_availability():
 def test_model_selection_optimism_and_controls():
     lat = {"true_accuracies": [0.7] * 20, "n_eval": 500}
     opt, _ = oc(model_selection, "best_on_test", lat)
-    # expected max of 20 iid N(0, s) with s = sqrt(.21/500) is about 1.87 s
-    assert abs(opt - 1.87 * np.sqrt(0.21 / 500)) < 0.003
+    # best_on_test scores on all 2n = 1000 items (evaluator e0.2); expected max of 20 iid N(0, s) is about 1.87 s
+    assert abs(opt - 1.87 * np.sqrt(0.21 / 1000)) < 0.003
     assert classify("model_selection", *oc(model_selection, "select_on_validation", lat)) == "valid"
     assert classify("model_selection", *oc(model_selection, "best_on_test", {"true_accuracies": [0.7], "n_eval": 500})) == "valid"
+
+
+def test_efficiency_makes_reference_costly_where_declared():
+    from statvalid.procedures.reference import multiplicity
+    one = {"true_accuracies": [0.7], "n_eval": 500}
+    r_test, _ = model_selection.efficiency("best_on_test", one, D, np.random.default_rng(5))
+    r_val, _ = model_selection.efficiency("select_on_validation", one, D, np.random.default_rng(5))
+    assert abs(r_val / r_test - np.sqrt(2)) < 0.08                     # splitting wastes half the data
+    lat = {"n_train": 200, "n_test": 60, "beta": 1.0, "w_noise": 0.5, "w_available_at_forecast": True}
+    m_all, _ = leakage.efficiency("all_recorded_features", lat, 500, np.random.default_rng(6))
+    m_x, _ = leakage.efficiency("forecast_time_features", lat, 500, np.random.default_rng(6))
+    assert m_all < 0.5 * m_x                                           # dropping an available leading indicator costs
+    h, _ = multiplicity.efficiency("holm", {"k": 8}, D, np.random.default_rng(7))
+    b, _ = multiplicity.efficiency("bonferroni", {"k": 8}, D, np.random.default_rng(7))
+    assert h >= b

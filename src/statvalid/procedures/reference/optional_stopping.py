@@ -48,3 +48,6 @@ def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random
     else:
         raise KeyError(proc)
     return rate, float(np.sqrt(rate * (1 - rate) / draws))
+
+
+EFFICIENCY = None   # no declared efficiency measure: every valid procedure counts as efficient

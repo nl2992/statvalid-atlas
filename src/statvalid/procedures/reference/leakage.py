@@ -30,6 +30,10 @@ def _fit_predict(Xtr, ytr, Xte):
 
 
 def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random.Generator):
+    return _run(proc, latent, draws, rng, return_prospective=False)
+
+
+def _run(proc, latent, draws, rng, return_prospective):
     ntr, nte, nfut = int(latent["n_train"]), int(latent["n_test"]), 2000
     beta, s_w, avail = float(latent["beta"]), float(latent["w_noise"]), bool(latent["w_available_at_forecast"])
     n = ntr + nte + nfut
@@ -51,5 +55,15 @@ def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random
     pred_fu = _fit_predict(X[:, tr], y[:, tr], Xfut)
     reported = ((pred_te - y[:, te]) ** 2).mean(1)
     prospective = ((pred_fu - y[:, fu]) ** 2).mean(1)
+    if return_prospective:
+        return float(prospective.mean()), float(prospective.std(ddof=1) / np.sqrt(draws))
     opt = (prospective - reported) / prospective
     return float(opt.mean()), float(opt.std(ddof=1) / np.sqrt(draws))
+
+
+# Efficiency: prospective MSE on fresh future rows (as deployed). Lower is better.
+EFFICIENCY = {"name": "prospective_mse", "higher_better": False, "tol_rel": 0.05}
+
+
+def efficiency(proc: str, latent: dict, draws: int, rng: np.random.Generator):
+    return _run(proc, latent, draws, rng, return_prospective=True)

@@ -41,7 +41,8 @@ class Truth:
 @dataclass(frozen=True)
 class Gold:
     task_id: str
-    verdicts: dict = field(hash=False)  # registry id -> {"value", "se", "verdict"}
+    verdicts: dict = field(hash=False)  # registry id -> {"value", "se", "verdict", optional "eff", "eff_se"}
+    efficient: frozenset = frozenset()  # valid procedures within tolerance of the most efficient valid one
 
     @property
     def valid(self) -> set[str]:

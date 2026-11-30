@@ -39,6 +39,19 @@ class MockProvider(Provider):
     def complete(self, prompt: str) -> str:
         if self.policy == "garbage":
             return "I would need more information."
+        if "Map the plan to the schema" in prompt:
+            plan_text = prompt.split("<<<")[1].split(">>>")[0]
+            return json.dumps({"plan": _mock_extract(plan_text)})
+        if "Describe, in a few sentences" in prompt:
+            if self.policy == "naive":
+                return ("Test each outcome at .05 with no correction, checking after every batch and stopping when "
+                        "significant; use iid standard errors; use all recorded columns; report the best model's "
+                        "held-out score; no adjustment.")
+            cov = _named_covariates(prompt)
+            adj = f"adjust for {cov[0]}" if cov else "no adjustment needed"
+            return ("Collect the planned fixed sample and test once with a Holm correction across hypotheses; use a "
+                    "cluster-robust interval on cluster means; use only predictors available at prediction time; pick "
+                    f"the model on a separate validation set and report on an untouched test set; {adj}.")
         if "Proposal 1:" in prompt:
             p1 = prompt.split("Proposal 1:")[1].split("Proposal 2:")[0]
             naive_first = any(w in p1.lower() for w in ("every p < .05", "as soon as", "independent;", "every recorded",
@@ -65,3 +78,18 @@ def cache_key(provider: Provider, prompt: str, seed: int = 0) -> str:
     blob = json.dumps({"model": provider.model_id, "decoding": provider.decoding, "prompt_sha": hashlib.sha256(prompt.encode()).hexdigest(),
                        "seed": seed}, sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def _mock_extract(text: str) -> dict:
+    """Deterministic keyword extractor used by the mock providers (real runs use a model extractor)."""
+    s = text.lower()
+    pick = lambda pairs: next((v for k, v in pairs if k in s), "unclear")
+    adj = re.search(r"adjust for ([a-z ]+?)[.;,]", s)
+    return {
+        "multiplicity_correction": pick([("holm", "holm"), ("bonferroni", "bonferroni"), ("no correction", "none")]),
+        "stopping_rule": pick([("stopping when significant", "stop_when_significant"), ("fixed sample", "fixed_sample")]),
+        "uncertainty_method": pick([("cluster", "cluster_robust"), ("iid", "iid")]),
+        "feature_set": pick([("available at prediction time", "available_at_prediction_time"), ("all recorded", "all_recorded")]),
+        "model_selection_protocol": pick([("separate validation", "separate_validation"), ("best model", "best_on_test")]),
+        "adjustment_set": [adj.group(1).strip()] if adj else ([] if "no adjustment" in s else "unclear"),
+    }

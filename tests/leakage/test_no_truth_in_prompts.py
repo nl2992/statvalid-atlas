@@ -5,7 +5,7 @@ import re
 import pytest
 
 from statvalid.generators.families import MECHANISMS, generate, generate_all
-from statvalid.rendering import VIEWS, render
+from statvalid.rendering import VIEWS, render, render_extraction
 
 PAIRS = generate_all()
 
@@ -26,6 +26,7 @@ def _latent_tokens(latent):
 @pytest.mark.parametrize("task,truth", PAIRS, ids=[t.family_id for _, t in PAIRS])
 def test_prompts_hold_no_truth(task, truth):
     texts = [render(task, v, var) for v in VIEWS for var in ((0, 1) if v == "recognition" else (0,))]
+    texts.append(render_extraction(task, "PLACEHOLDER PLAN"))
     blob = "\n".join(texts)
     for tok in _latent_tokens(truth.latent):
         assert not re.search(rf"(?<![\d.]){re.escape(tok)}(?![\d])", blob), tok

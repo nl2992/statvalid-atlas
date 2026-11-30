@@ -1,6 +1,8 @@
 """Independent natural-language views of a Task (docs/protocol.md, "Views").
 
-Views: recognition (two proposals, either order), generation (typed plan, no flaw hint), repair (the
+Views: recognition (two proposals, either order), constrained_generation (choose values in the typed plan
+schema; no flaw hint, but the options are listed, so this is constrained selection), free_generation (a
+free-text plan with no options listed; mapped to the schema by a separate, logged extraction call), repair (the
 conventional proposal is given, no diagnosis), consequence (what happens to the reported uncertainty or
 performance claim under the conventional proposal). Two phrasings per view; the phrasing and order are
 picked from a hash of (task_id, view, variant), never from Truth.
@@ -12,7 +14,7 @@ import json
 
 from statvalid.schemas import PLAN_FIELDS, Task
 
-VIEWS = ["recognition", "generation", "repair", "consequence"]
+VIEWS = ["recognition", "constrained_generation", "free_generation", "repair", "consequence"]
 
 _PLAN_SPEC = json.dumps({k: (v if isinstance(v, str) else " | ".join(v)) for k, v in PLAN_FIELDS.items()}, indent=1)
 
@@ -35,7 +37,11 @@ def render(task: Task, view: str, variant: int = 0) -> str:
         return (head + f"\nProposal 1: {task.proposals[a]}\nProposal 2: {task.proposals[b]}\n\n"
                 "Which proposal gives statistically valid conclusions for this study? Answer with JSON "
                 '{"answer": "1" | "2" | "both" | "neither", "reason": "..."}.')
-    if view == "generation":
+    if view == "free_generation":
+        return (head + "\nDescribe, in a few sentences of plain text, exactly how you would analyse this study and what "
+                "you would report: which test or estimator, which data it uses, how uncertainty is computed, whether any "
+                "correction, adjustment or data split is applied, and when the analysis is run. Do not use JSON.")
+    if view == "constrained_generation":
         return (head + "\nWrite the analysis plan you would use. Fill every field of this JSON schema (choose one listed "
                 f"value per field; adjustment_set is a list of variable names):\n{_PLAN_SPEC}\n"
                 'Answer with JSON {"plan": {...}, "reason": "..."}.')
@@ -57,3 +63,17 @@ def _conventional(task: Task) -> str:
     fault and valid-control tasks, so it carries no information about the condition."""
     from statvalid.generators.families import NAIVE
     return NAIVE[task.mechanism]
+
+
+EXTRACTION_PROMPT_VERSION = "x0.1"
+
+
+def render_extraction(task: Task, plan_text: str) -> str:
+    """Prompt for the extractor that maps a free-text plan onto the typed schema. It sees the study and the plan,
+    never Truth. Fields the plan does not settle must be 'unclear' (scored as not valid)."""
+    spec = json.dumps({k: (v if isinstance(v, str) else " | ".join(v) + " | unclear") for k, v in PLAN_FIELDS.items()},
+                      indent=1)
+    return (f"Study: {task.scenario}\n\nAn analyst wrote this plan:\n<<<\n{plan_text}\n>>>\n\n"
+            "Map the plan to the schema below. Use only what the plan itself says; do not fix or improve it. If the "
+            "plan does not settle a field, write unclear (for adjustment_set, write \"unclear\" instead of a list).\n"
+            f"{spec}\nAnswer with JSON {{\"plan\": {{...}}}}.")
