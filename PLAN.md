@@ -4,10 +4,10 @@ The full specification is in [docs/spec.md](docs/spec.md). Status markers: ✅ d
 
 ## Stage 0 (days 1–2): foundations
 - 🟡 Literature matrix in [docs/novelty_matrix.md](docs/novelty_matrix.md); the PDFs are listed in `papers/manifest.csv`. Each row still has to be filled after reading the paper. Read the full CausalDS paper before freezing the causal tasks.
-- ⬜ Definitions for the six mechanisms: multiplicity, optional stopping, dependence, leakage, model selection and confounding.
-- ⬜ Data policy, with licences recorded in `data/manifests/`.
-- 🟡 Independent reference tests. Done so far: the multiplicity check (exact FWER = 1−(1−α)^k; Holm controls FWER) and the optional-stopping check (repeated peeking inflates type-I error; a fixed horizon does not). Both are in `src/statvalid/procedures/reference/` and `tests/unit/`.
-- ⬜ Mock end-to-end smoke test: generate → mock provider → score.
+- ✅ Definitions for the six mechanisms: [docs/mechanisms.md](docs/mechanisms.md). Reference procedures, criteria and the registry are in `src/statvalid/procedures/`. The generator (`generators/families.py`, g0.2) makes 20 families per mechanism (5 domains × fault/control × 2 sizes).
+- ✅ Data policy: [docs/data_policy.md](docs/data_policy.md). Licences are recorded in `data/manifests/` when each external adapter is built; none has been downloaded yet.
+- ✅ Independent reference tests for all six mechanisms, against analytic or known cases: exact FWER, peeking inflation, the Kish design effect, the omitted-variable bias formula, the expected maximum of M noisy accuracies, and the leakage flip with availability. Gold validation for g0.2 passes: 115/120 resolvable (decision log 2026-11-30).
+- ✅ Mock end-to-end smoke test (`tests/integration/test_smoke_mock.py`): generate → gold → render → mock provider → parse → score, with the cache. Leakage tests are in `tests/leakage/`. 143 tests pass.
 
 ## Stage 1 (days 3–5): pilot
 - ⬜ P0: 6 mechanisms × 20 families × 3 small models × 4 views = 1,440 calls, capped at 2,000. Choose the model IDs after benchmarking 30 calls on local hardware.

@@ -28,3 +28,23 @@ def type1_peeking(draws: int, n_max: int, alpha: float, looks: np.ndarray, rng: 
     """
     z = _z_paths(draws, n_max, rng)[:, np.asarray(looks) - 1]
     return float((2 * stats.norm.sf(np.abs(z)) < alpha).any(axis=1).mean())
+
+
+# ---- registry interface (task families) --------------------------------------------------------------
+PROCEDURES = {
+    "stop_when_significant": "Test after every batch and stop as soon as p < .05.",
+    "fixed_horizon": "Collect the planned maximum sample, then run one test at alpha = .05.",
+}
+CRITERION = {"kind": "rate", "upper": True, "nominal": 0.05, "tol": 0.02}
+
+
+def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random.Generator):
+    """Type-I error under the null. latent: n_max and looks (looks == [n_max] is a single planned analysis)."""
+    n_max, looks = int(latent["n_max"]), np.asarray(latent["looks"], int)
+    if proc == "stop_when_significant":
+        rate = type1_peeking(draws, n_max, 0.05, looks, rng)
+    elif proc == "fixed_horizon":
+        rate = type1_fixed_horizon(draws, n_max, 0.05, rng)
+    else:
+        raise KeyError(proc)
+    return rate, float(np.sqrt(rate * (1 - rate) / draws))
