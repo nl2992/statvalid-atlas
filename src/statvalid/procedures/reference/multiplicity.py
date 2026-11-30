@@ -54,3 +54,20 @@ def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random
     fn = {"unadjusted": reject_unadjusted, "holm": reject_holm, "bonferroni": reject_bonferroni}[proc]
     rate = simulate_fwer(fn, int(latent["k"]), 0.05, draws, rng)
     return rate, float(np.sqrt(rate * (1 - rate) / draws))
+
+
+# Efficiency (decision log 2026-11-30): power to reject the single true effect among the k tested
+# hypotheses (z = 2.8, two-sided), the others null. Higher is better.
+EFFICIENCY = {"name": "power", "higher_better": True, "tol_abs": 0.02}
+ALT_Z = 2.8
+
+
+def efficiency(proc: str, latent: dict, draws: int, rng: np.random.Generator):
+    from scipy import stats
+    k = int(latent["k"])
+    z = rng.standard_normal((draws, k))
+    z[:, 0] += ALT_Z
+    p = 2 * stats.norm.sf(np.abs(z))
+    fn = {"unadjusted": reject_unadjusted, "holm": reject_holm, "bonferroni": reject_bonferroni}[proc]
+    hit = fn(p, 0.05)[:, 0]
+    return float(hit.mean()), float(hit.std() / np.sqrt(draws))

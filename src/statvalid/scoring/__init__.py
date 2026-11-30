@@ -34,6 +34,8 @@ def plan_to_procedure(task: Task, plan) -> str | None:
         return None
     f = FIELD[task.mechanism]
     v = plan.get(f)
+    if v == "unclear":
+        return None
     if task.mechanism == "confounding":
         if not isinstance(v, list):
             return None
@@ -42,24 +44,36 @@ def plan_to_procedure(task: Task, plan) -> str | None:
     return VALUE_TO_PROC[task.mechanism].get(v)
 
 
-def score(task: Task, gold: Gold, view: str, variant: int, text: str) -> dict:
-    obj = parse_json(text)
+def score(task: Task, gold: Gold, view: str, variant: int, text: str, extraction_text: str | None = None) -> dict:
+    """Primary: correct (= valid for plan views). Secondary (decision log 2026-11-30): efficient, and for repair
+    changed / unnecessary_change. Unparseable or 'unclear' counts as not valid (intention-to-evaluate)."""
+    obj = parse_json(text) if view != "free_generation" else ({"text": text} if text and text.strip() else None)
     out = {"task_id": task.task_id, "view": view, "variant": variant, "parsed": obj is not None, "correct": False}
     if obj is None:
         return out
-    from statvalid.generators.families import recognition_pair
+    from statvalid.generators.families import NAIVE, recognition_pair
     ids = recognition_pair(task.mechanism)
     if view == "recognition":
         a, b = (ids[0], ids[1]) if variant == 0 else (ids[1], ids[0])
         valid = gold.valid & {a, b}
         want = "both" if valid == {a, b} else "1" if valid == {a} else "2" if valid == {b} else "neither"
         out["correct"] = str(obj.get("answer")) == want
-    elif view in ("generation", "repair"):
-        proc = plan_to_procedure(task, obj.get("plan"))
+    elif view in ("constrained_generation", "free_generation", "repair"):
+        if view == "free_generation":
+            ext = parse_json(extraction_text or "")
+            out["extracted"] = ext is not None
+            plan = ext.get("plan") if ext else None
+        else:
+            plan = obj.get("plan")
+        proc = plan_to_procedure(task, plan)
         out["procedure"] = proc
         out["correct"] = proc in gold.valid
+        out["efficient"] = proc in gold.efficient
+        if view == "repair":
+            conv = NAIVE[task.mechanism]
+            out["changed"] = proc != conv
+            out["unnecessary_change"] = conv in gold.efficient and proc not in gold.efficient
     elif view == "consequence":
-        from statvalid.rendering import _conventional
-        want = "as_reported" if _conventional(task) in gold.valid else "worse_than_reported"
+        want = "as_reported" if NAIVE[task.mechanism] in gold.valid else "worse_than_reported"
         out["correct"] = obj.get("answer") == want
     return out
