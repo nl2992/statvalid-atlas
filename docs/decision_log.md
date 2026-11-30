@@ -23,3 +23,6 @@ Entries are dated. Record each threshold **before** the run it governs.
   - registry; task schema with a shared typed plan; generator (5 domains × fault/control × 2 sizes); four views with counterbalanced recognition;
   - parser and scorer (intention-to-evaluate); mock providers; cached runner;
   - 143 tests: reference properties, leakage (no truth in prompts or IDs, a condition-independent prompt skeleton, unique scenarios), and a mock end-to-end smoke.
+- 2026-11-30: **Literature matrix filled** (docs/novelty_matrix.md). The novelty boundary is narrowed. H1 is framed as the generator–discriminator gap for statistical validity: same model, paired views, operating-characteristic gold, matched valid controls.
+  - Not claimed: the pitfalls (Luo et al.), the causal-task machinery (CausalDS), or the paired-recognition protocol (Tampered ML).
+  - Before H1 is frozen, a dated novelty search for 2026 work on paired recognition/generation of statistical procedures is still needed.
