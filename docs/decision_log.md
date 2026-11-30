@@ -31,3 +31,14 @@ Entries are dated. Record each threshold **before** the run it governs.
   - Two corrections accepted:
     1. The matched controls penalise conservatism only in recognition. The earlier claim covering generation is withdrawn, and a cost-of-conservatism endpoint will be declared before any model run.
     2. The generation view is constrained selection from a typed schema and is described that way.
+- 2026-11-30: **Endpoints declared before any model run.** These are the fixes from the novelty check.
+  - **Primary, unchanged:** `valid_exec`. The chosen procedure is in the task's gold-valid set.
+  - **Secondary, efficiency:** `efficient_exec`. The chosen procedure is valid *and* within tolerance of the most efficient valid procedure on the mechanism's efficiency measure, computed on the same evaluator draws:
+    - multiplicity: power to reject the one true effect, z = 2.8. Higher is better; tolerance −.02 absolute.
+    - dependence and confounding: mean CI half-width. Lower is better; tolerance +5% relative.
+    - leakage: prospective MSE. Lower is better; +5%.
+    - model selection: RMSE of the reported accuracy against the truth. Lower is better; +5%.
+    - optional stopping: no efficiency measure, so every valid procedure counts as efficient.
+  - **Secondary, cost of conservatism:** on valid-control tasks, the rate at which a valid but inefficient procedure is chosen. In repair, `unnecessary_change` means the conventional plan was efficient-valid and the returned one is not.
+  - **Evaluator e0.2, model-selection change:** when only one model is evaluated, "report on the test set" can use all 2n labelled items, while "select on validation" spends half of them on selection. So the reference is costly under that control (RMSE ratio about √2). Under the fault, best-on-test with 2n items stays invalid; checked by gold validation before any model run.
+  - **New view, `free_generation`:** an unconstrained free-text plan with no options listed. It is mapped to the typed schema by a separate, logged extraction call. The extractor model and its prompt are recorded, "unclear" counts as not valid (intention-to-evaluate), and a human audit of extraction is planned before any claim. The old `generation` view is renamed `constrained_generation` and described as constrained selection.
