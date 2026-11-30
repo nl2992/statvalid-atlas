@@ -26,3 +26,8 @@ Entries are dated. Record each threshold **before** the run it governs.
 - 2026-11-30: **Literature matrix filled** (docs/novelty_matrix.md). The novelty boundary is narrowed. H1 is framed as the generator–discriminator gap for statistical validity: same model, paired views, operating-characteristic gold, matched valid controls.
   - Not claimed: the pitfalls (Luo et al.), the causal-task machinery (CausalDS), or the paired-recognition protocol (Tampered ML).
   - Before H1 is frozen, a dated novelty search for 2026 work on paired recognition/generation of statistical procedures is still needed.
+- 2026-11-30: **Novelty check** (ARIS; Codex `gpt-6-astra` at effort high; docs/novelty_check_2026-11-30.md). H1 PROCEED (6/10); H3 PROCEED WITH CAUTION (4/10, because of LeakBench's checker and repair).
+  - New related work: FaultyScience (a same-model know–act gap, not statistical); Inference after coding agents; the return-predictability study; Fisher-R1 / P-Bench; LeakBench; Beyond Accuracy; Many AI analysts; SoundnessBench.
+  - Two corrections accepted:
+    1. The matched controls penalise conservatism only in recognition. The earlier claim covering generation is withdrawn, and a cost-of-conservatism endpoint will be declared before any model run.
+    2. The generation view is constrained selection from a typed schema and is described that way.

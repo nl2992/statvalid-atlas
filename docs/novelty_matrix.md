@@ -32,9 +32,15 @@ Filled 2026-11-30.
 **What remains distinct (H1).** We measure the generator–discriminator gap *for statistical validity*, and do three things no source above combines:
 1. The same model gets recognition, generation, repair and consequence views of the same task.
 2. Generated procedures are scored by **executable operating characteristics** on fresh draws: FWER, type-I error, coverage, optimism. That is not text labels or LLM judges.
-3. Each fault has a matched valid control, so "always pick the conservative option" is penalised.
+3. Each fault has a matched valid control. **Correction (novelty check, 2026-11-30):** as built, the controls penalise blanket conservatism only in recognition, where "both" is the right answer. They do not in generation or repair, where the reference procedure is valid under both conditions. A separate cost-of-conservatism endpoint is planned.
 
 Tampered ML names this generation side as an open next question, so the window may be short.
+
+**Update after the 2026-11-30 novelty check** ([docs/novelty_check_2026-11-30.md](novelty_check_2026-11-30.md)): H1 PROCEED (6/10), H3 PROCEED WITH CAUTION (4/10).
+- **FaultyScience (2603.22619)** already shows a same-model know–act gap in science questions.
+- **CausalDS** and **Inference after coding agents (2611.23174)** already score validity against simulator truth.
+- **LeakBench (2610.26088)** already builds a checker with repair for availability leakage.
+- **The generation view is constrained selection from a typed schema;** describe it that way.
 
 **H3 (the checker)** has no direct competitor here. Its baseline set must include Luo et al.'s log/code forensic prompt (B7) and a StatQA-style checklist (B3).
 
