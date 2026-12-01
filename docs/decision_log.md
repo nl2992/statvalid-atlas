@@ -46,3 +46,7 @@ Entries are dated. Record each threshold **before** the run it governs.
   - Best-on-test stays invalid under the fault with 2n items: optimism .017–.020, against a threshold of .01.
   - The efficiency endpoint is active: the reference is inefficient in 10 leakage and 10 model-selection controls, and the conventional procedure is inefficient in 9 confounding controls.
   - 145 tests pass. The smoke test confirms the predicted pattern: the careful mock is inefficient exactly on the leakage and model-selection controls, and the naive mock exactly on the confounding controls.
+- 2026-11-30: **Stage-1 setup** (user-approved downloads). Ollama 0.40.19 installed via winget. `llama3.2:3b` (Q4_K_M, digest `a80c4f17…`) pulled and benchmarked: `artifacts/tables/bench-20261130-llama3.2_3b.csv`, timings and parse rates only, correctness not computed.
+  - Results: median 1.8 s per call, p90 3.3 s, about 98 tokens/s, 1 of 30 truncated at 512 tokens, 97% parse, 100% extraction parse.
+  - `phi4-mini:latest` is still pulling. `qwen3.5:4b` is held because of disk space (C: would drop to about 1.9 GB free).
+  - Open decision before P0: the call cap. The pilot needs 2,520 calls (120 families × 7 × 3 models) against the spec's 2,000. Recommendation: (a) raise the cap, since local inference costs nothing. To be logged before P0 runs.
