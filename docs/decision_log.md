@@ -50,3 +50,8 @@ Entries are dated. Record each threshold **before** the run it governs.
   - Results: median 1.8 s per call, p90 3.3 s, about 98 tokens/s, 1 of 30 truncated at 512 tokens, 97% parse, 100% extraction parse.
   - `phi4-mini:latest` is still pulling. `qwen3.5:4b` is held because of disk space (C: would drop to about 1.9 GB free).
   - Open decision before P0: the call cap. The pilot needs 2,520 calls (120 families × 7 × 3 models) against the spec's 2,000. Recommendation: (a) raise the cap, since local inference costs nothing. To be logged before P0 runs.
+- 2026-11-30: **P0 call cap raised** (user decision), declared before any P0 call.
+  - New cap: 2,600 LLM calls. Spec §6 set 2,000; the pilot as built needs 2,520 (120 families × 7 calls × 3 models).
+  - The 7 calls per family are: recognition × 2 orders, constrained generation, free generation, extraction of the free plan, repair, consequence.
+  - Reason: inference is local (Ollama) and costs nothing. The cap guards against unplanned runs, not spending.
+  - Unchanged: one call per (task, view, variant, model); retries only for infrastructure failures; the 5 ambiguous families stay excluded from scoring but are still called and logged.
