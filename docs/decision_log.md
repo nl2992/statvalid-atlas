@@ -55,3 +55,4 @@ Entries are dated. Record each threshold **before** the run it governs.
   - The 7 calls per family are: recognition × 2 orders, constrained generation, free generation, extraction of the free plan, repair, consequence.
   - Reason: inference is local (Ollama) and costs nothing. The cap guards against unplanned runs, not spending.
   - Unchanged: one call per (task, view, variant, model); retries only for infrastructure failures; the 5 ambiguous families stay excluded from scoring but are still called and logged.
+- 2026-12-01: `phi4-mini:latest` (Q4_K_M, digest `78fad5d1…`, MIT) pulled; the first attempt failed on a connection reset and was resumed. Benchmark `artifacts/tables/bench-20261201-phi4-mini_latest.csv`: median 1.9 s per call, p90 2.9 s, about 80 tokens/s, 1 of 30 truncated, 100% parse, 100% extraction parse. Free disk is now 5.2 GB, so `qwen3.5:4b` stays held.
