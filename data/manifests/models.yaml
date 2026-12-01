@@ -1,0 +1,21 @@
+# Local Stage-1 models (docs/run_locally.md). Approved by the user 2026-11-30. The weights live in %USERPROFILE%\.ollama (not in git).
+# The licence is the text embedded in the Ollama model (/api/show) and is checked against the model card.
+models:
+  - tag: llama3.2:3b
+    family: Meta Llama 3.2
+    parameters: 3.2B
+    quantization: Q4_K_M
+    digest: sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72
+    size_bytes: 2019393189
+    licence: Llama 3.2 Community License Agreement (release date 2024-09-25); research use permitted; the Acceptable Use Policy applies; no redistribution of weights by us
+    pulled: 2026-11-30
+  - tag: phi4-mini:latest
+    family: Microsoft Phi-4-mini (3.8B)
+    licence: MIT (per model card; verify the embedded text after the pull)
+    status: pulling
+  - tag: qwen3.5:4b
+    family: Alibaba Qwen3.5
+    licence: Apache 2.0 (per model card)
+    status: held; it would leave about 1.9 GB free on C:
+runtime: {name: ollama, version: 0.40.19, source: "winget Ollama.Ollama (github.com/ollama/ollama/releases, hash verified)", licence: MIT}
+decoding: {temperature: 0.0, seed: 0, max_tokens: 512, num_ctx: 4096}
