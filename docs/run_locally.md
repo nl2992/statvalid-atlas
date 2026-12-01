@@ -32,7 +32,7 @@ These are the approved Stage-1 lineup. Sizes come from the Ollama registry manif
 | tag | family | size | licence | status |
 |---|---|---|---|---|
 | `llama3.2:3b` | Meta Llama | 2.02 GB | Llama 3.2 Community Licence (acceptable-use policy applies) | pulled; benchmarked 2026-11-30: median 1.8 s per call, 98 tok/s, 1 of 30 truncated, 97% parse |
-| `phi4-mini:latest` | Microsoft Phi (3.8B) | 2.49 GB | MIT | pulling |
+| `phi4-mini:latest` | Microsoft Phi (3.8B) | 2.49 GB | MIT | pulled; benchmarked 2026-12-01: median 1.9 s per call, 80 tok/s, 1 of 30 truncated, 100% parse |
 | `qwen3.5:4b` | Alibaba Qwen | 3.32 GB (bundles a vision projector) | Apache 2.0 | **held**: pulling it would leave about 1.9 GB free on C: |
 
 Pull a model with:
