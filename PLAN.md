@@ -10,7 +10,7 @@ The full specification is in [docs/spec.md](docs/spec.md). Status markers: ✅ d
 - ✅ Mock end-to-end smoke test (`tests/integration/test_smoke_mock.py`): generate → gold → render → mock provider → parse → score, with the cache. Leakage tests are in `tests/leakage/`. 143 tests pass.
 
 ## Stage 1 (days 3–5): pilot
-- ⬜ P0: 6 mechanisms × 20 families × 3 small models × 4 views = 1,440 calls, capped at 2,000. Choose the model IDs after benchmarking 30 calls on local hardware.
+- 🟡 P0: 6 mechanisms × 20 families × 3 small local models × 7 calls (5 views + recognition order + free-plan extraction) = 2,520 calls; cap raised to 2,600 (decision log 2026-11-30). Models: llama3.2:3b (benchmarked), phi4-mini (pulling), qwen3.5:4b (held for disk). See docs/run_locally.md.
 - Gate: at least 90% of tasks must have gold that can be resolved mechanically before evaluation. Measure the recognition–execution gap and check for template shortcuts.
 
 ## Stage 2 (days 6–10)
