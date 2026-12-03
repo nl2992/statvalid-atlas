@@ -92,9 +92,21 @@ def summarise(rows: pd.DataFrame, B: int = 10000, seed: int = 20261203, **kw) ->
                 for k, g in df.groupby(by)}
     n_all = rows[rows.view == "free_generation"].groupby("model").size().to_dict()
     unres = int((~rows[rows.view == "free_generation"].gold_resolvable).sum()) if "gold_resolvable" in rows else 0
-    status = rows[rows.view == "free_generation"].mapping_status.value_counts().to_dict()
+    fr = rows[rows.view == "free_generation"]
+    fr = fr if kw.get("include_unresolvable") else fr[fr.gold_resolvable]
+    status = fr.mapping_status.value_counts().to_dict()       # same eligibility as the estimates
+    status_n = int(len(fr))
+    rec = rows[rows.view == "recognition"]
+    rec = rec if kw.get("include_unresolvable") else rec[rec.gold_resolvable]
+    rec_diag = {"single_order_accuracy": {f"{c}/order{v}": float(g.correct.mean()) for (c, v), g in rec.groupby(["condition", "variant"])},
+                "n_per_cell_note": "rows are model x task; descriptive only"}
+    ft = df[df.condition == "fault"]
+    fault_only = {"macro_over_model_mechanism": {m: _macro(ft, m) for m in ("R", "G", "delta", "discrepancy", "reverse")},
+                  "pooled": {m: float(ft[m].mean()) for m in ("R", "G", "delta")}, "n": int(len(ft)),
+                  "note": "descriptive; fault-only is a pre-declared breakdown, not a replacement primary endpoint"}
     return {"n_tasks": len(df), "n_lineages": int(df.lineage_id.nunique()), "n_gold_unresolvable_free_rows": unres,
             "free_rows_per_model": n_all, "bootstrap": {"B": B, "seed": seed}, "estimates": est,
             "four_cell_macro": four, "four_cell_counts": counts, "by_model": sub("model"),
             "by_mechanism": sub("mechanism"), "by_condition": sub("condition"),
-            "by_model_mechanism_condition": sub(KEYS), "mapping_status_free_generation": status}
+            "by_model_mechanism_condition": sub(KEYS), "mapping_status_free_generation": status, "mapping_status_n": status_n,
+            "recognition_diagnostics": rec_diag, "fault_only": fault_only}

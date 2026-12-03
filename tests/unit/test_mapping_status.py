@@ -92,3 +92,12 @@ def test_confounding_extra_entries_and_malformed_types():
     gm = _gold(m, {"holm"})
     for bad in (["holm"], {"method": "holm"}, 3):
         assert mapping_status(m, {**BASE, "multiplicity_correction": bad}, gm)[0] == "unsupported_procedure"
+
+
+def test_scalar_adjustment_string_is_a_format_tolerance_only():
+    t = _task("confounding")
+    g = _gold(t, {"adjust_common_causes"})
+    cc = t.variables[2]
+    assert mapping_status(t, {**BASE, "adjustment_set": cc}, g)[0] == "specified_supported"
+    assert mapping_status(t, {**BASE, "adjustment_set": f"{cc}, other"}, g)[0] == "unsupported_procedure"
+    assert mapping_status(t, {**BASE, "adjustment_set": "unclear"}, g)[0] == "underspecified"
