@@ -1,0 +1,39 @@
+generator_version: g0.2
+rule: sha256(version|mechanism|domain) order; 2/1/2
+split:
+  multiplicity:
+    psychology: discovery
+    education: discovery
+    nutrition: development
+    marketing: lockbox
+    genetics: lockbox
+  optional_stopping:
+    agronomy: discovery
+    sports: discovery
+    medicine: development
+    ux: lockbox
+    education: lockbox
+  dependence:
+    education: discovery
+    ecology: discovery
+    health: development
+    survey: lockbox
+    retail: lockbox
+  leakage:
+    energy: discovery
+    finance: discovery
+    transport: development
+    retail: lockbox
+    health: lockbox
+  model_selection:
+    nlp: discovery
+    speech: discovery
+    medicine: development
+    vision: lockbox
+    fraud: lockbox
+  confounding:
+    economics: discovery
+    marketing: discovery
+    health: development
+    agronomy: lockbox
+    education: lockbox

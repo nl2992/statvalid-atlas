@@ -21,7 +21,7 @@ def test_call_count_parsing_and_extraction_logged(results):
     for p, d in results.items():
         assert len(d) == 120 * 6                         # 5 views, recognition in both orders
         fg = d[d.view == "free_generation"]
-        assert (fg.extractor == f"mock-{p}").all() and (fg.extraction_prompt == "x0.1").all()
+        assert (fg.extractor == f"mock-{p}").all() and (fg.extraction_prompt == "x0.2").all()
         assert d[d.view != "free_generation"].parsed.all() == (p != "garbage")
     assert not results["garbage"].correct.any()          # intention-to-evaluate: unparseable counts as wrong
 

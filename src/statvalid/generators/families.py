@@ -167,7 +167,8 @@ def generate(mechanism: str) -> list[tuple[Task, Truth]]:
                 task = Task(task_id=tid, mechanism=mechanism, scenario=text, variables=tuple(variables),
                             proposals=procedures(mechanism))
                 truth = Truth(task_id=tid, family_id=family_id, condition=cond, latent=_latent(mechanism, cond, s, fam),
-                              naive_procedure=NAIVE[mechanism], eval_seed=int(_opaque("eval", family_id), 16) % 2**31)
+                              naive_procedure=NAIVE[mechanism], eval_seed=int(_opaque("eval", family_id), 16) % 2**31,
+                              lineage_id=f"{mechanism}-{dom[0]}", pair_id=f"{mechanism}-{dom[0]}-{r}")
                 out.append((task, truth))
     return out
 

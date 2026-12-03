@@ -83,7 +83,9 @@ def cache_key(provider: Provider, prompt: str, seed: int = 0) -> str:
 def _mock_extract(text: str) -> dict:
     """Deterministic keyword extractor used by the mock providers (real runs use a model extractor)."""
     s = text.lower()
-    pick = lambda pairs: next((v for k, v in pairs if k in s), "unclear")
+    def pick(pairs):
+        hits = {v for k, v in pairs if k in s}
+        return "contradictory" if len(hits) > 1 else next(iter(hits), "unclear")
     adj = re.search(r"adjust for ([a-z ]+?)[.;,]", s)
     return {
         "multiplicity_correction": pick([("holm", "holm"), ("bonferroni", "bonferroni"), ("no correction", "none")]),
