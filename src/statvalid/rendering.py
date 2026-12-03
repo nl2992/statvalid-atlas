@@ -65,15 +65,17 @@ def _conventional(task: Task) -> str:
     return NAIVE[task.mechanism]
 
 
-EXTRACTION_PROMPT_VERSION = "x0.1"
+EXTRACTION_PROMPT_VERSION = "x0.2"
 
 
 def render_extraction(task: Task, plan_text: str) -> str:
     """Prompt for the extractor that maps a free-text plan onto the typed schema. It sees the study and the plan,
     never Truth. Fields the plan does not settle must be 'unclear' (scored as not valid)."""
-    spec = json.dumps({k: (v if isinstance(v, str) else " | ".join(v) + " | unclear") for k, v in PLAN_FIELDS.items()},
+    spec = json.dumps({k: (v if isinstance(v, str) else " | ".join(v) + " | unclear | contradictory | unsupported") for k, v in PLAN_FIELDS.items()},
                       indent=1)
     return (f"Study: {task.scenario}\n\nAn analyst wrote this plan:\n<<<\n{plan_text}\n>>>\n\n"
             "Map the plan to the schema below. Use only what the plan itself says; do not fix or improve it. If the "
             "plan does not settle a field, write unclear (for adjustment_set, write \"unclear\" instead of a list).\n"
+            "If the plan states conflicting values for a field anywhere in the text, write contradictory. If it names a "
+            "method that none of the listed values describes, write unsupported.\n"
             f"{spec}\nAnswer with JSON {{\"plan\": {{...}}}}.")

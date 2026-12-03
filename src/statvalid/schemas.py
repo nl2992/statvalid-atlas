@@ -36,6 +36,8 @@ class Truth:
     latent: dict = field(hash=False)   # DGP parameters for the evaluator
     naive_procedure: str          # the conventional-default registry id (invalid under "fault")
     eval_seed: int                # evaluator draw seed (common random numbers across methods)
+    lineage_id: str = ""          # mechanism-domain: the independent unit for splits and clustered inference
+    pair_id: str = ""             # lineage + size regime: matches a fault with its valid control
 
 
 @dataclass(frozen=True)

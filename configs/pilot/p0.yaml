@@ -1,0 +1,22 @@
+# P0 pilot (spec §6, §9 Stage 1). Declared and committed BEFORE any P0 model call (docs/decision_log.md 2026-12-01).
+# Exploratory discovery run: no confirmatory p-values (spec §8). The development and lockbox splits are not touched.
+generator: g0.2
+evaluator: e0.2
+split: {manifest: data/manifests/split-g0.2.yaml, sha256: 711a71a38e576ab03b8171c0b27058227e887ea7ad751cbe18ce3b23341b4bd6, use: discovery}
+tasks: 48                          # 6 mechanisms x 2 discovery domains x {fault, control} x 2 size regimes
+calls_per_task: 7                  # recognition x 2 orders, constrained_generation, free_generation (+1 extraction), repair, consequence
+models:                            # data/manifests/models.yaml; qwen3.5:4b held for disk space and added later if pulled
+  - llama3.2:3b
+  - phi4-mini:latest
+extractor: same_model              # each model extracts its own free-text plan; logged per row. Human audit of extraction before any claim.
+decoding: {temperature: 0.0, seed: 0, max_tokens: 512, num_ctx: 4096}
+gold_draws: 2000                   # ambiguous families are excluded from scoring (decision log 2026-11-30) but still called and logged
+retries: infrastructure failures only (HTTP / timeout); refusals, truncations and parse failures are logged as outcomes
+analysis:                          # scripts/analyse_pilot.py; all exploratory, per model x mechanism
+  recognition: correct in BOTH orders (fault tasks; on controls the right answer is "both")
+  execution: valid_exec under constrained_generation and under free_generation (separately)
+  gap: paired over fault tasks, P(recognised) - P(valid generation); report the 2x2 counts (recognised x valid)
+  secondary: [efficient_exec, repair valid, unnecessary_change on controls, consequence accuracy]
+  artefact_checks: [parse failure rate, truncation rate, extraction "unclear" rate, per-order recognition accuracy (position bias),
+                    fault vs control accuracy (a policy of always choosing one option shows as a fault/control split)]
+  diagnostic_signal: report where gap >= 10 pp (spec go/no-go is provisional; P0 only flags candidates for the later frozen test)

@@ -55,5 +55,5 @@ A task's gold is the set of registry procedures whose operating characteristic m
 - **Secondary: `unnecessary_change` (repair).** The conventional plan was efficient-valid and the returned plan is not.
 - **Constrained vs free generation.**
   - `constrained_generation` is selection from an enumerated typed schema and is described that way.
-  - `free_generation` asks for a free-text plan with no options listed. A separate extraction call maps it to the schema; the extractor model and prompt version `x0.1` are logged in every row, and "unclear" counts as not valid.
+  - `free_generation` asks for a free-text plan with no options listed. A separate extraction call maps it to the schema; the extractor model and prompt version `x0.2` are logged in every row, and "unclear" counts as not valid.
   - A gap claimed for unrestricted generation rests on `free_generation`, and only after a human audit of extraction accuracy.

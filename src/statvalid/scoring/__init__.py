@@ -44,12 +44,44 @@ def plan_to_procedure(task: Task, plan) -> str | None:
     return VALUE_TO_PROC[task.mechanism].get(v)
 
 
+STATUSES = ("specified_supported", "specified_invalid", "underspecified", "unsupported_procedure", "contradictory",
+            "extraction_failure")
+_MARKERS = ("unclear", "contradictory", "unsupported")
+
+
+def mapping_status(task: Task, plan, gold: Gold) -> tuple[str, list[str], bool]:
+    """Classify a mapped plan. Returns (status, contradictory_fields, contradiction_in_relevant_field).
+
+    extraction_failure: no usable plan object came back from the extractor / model JSON.
+    contradictory: ANY field is marked contradictory, so a correct relevant field cannot certify a prose plan that
+      contradicts itself elsewhere (conservative; the relevant-field flag is reported separately).
+    underspecified: relevant field missing or 'unclear'.
+    unsupported_procedure: relevant value is 'unsupported' or outside the schema. This is NOT a finding of invalidity:
+      it may be a valid method outside the registry, so it is reported apart and bounded in sensitivity analyses.
+    """
+    if not isinstance(plan, dict):
+        return "extraction_failure", [], False
+    bad = sorted(k for k, v in plan.items() if v == "contradictory")
+    rel = FIELD[task.mechanism]
+    if bad:
+        return "contradictory", bad, rel in bad
+    v = plan.get(rel)
+    if rel not in plan or v == "unclear":
+        return "underspecified", [], False
+    if v == "unsupported" or (task.mechanism == "confounding" and not isinstance(v, list)) or             (task.mechanism != "confounding" and v not in VALUE_TO_PROC[task.mechanism]):
+        return "unsupported_procedure", [], False
+    proc = plan_to_procedure(task, plan)
+    return ("specified_supported" if proc in gold.valid else "specified_invalid"), [], False
+
+
 def score(task: Task, gold: Gold, view: str, variant: int, text: str, extraction_text: str | None = None) -> dict:
     """Primary: correct (= valid for plan views). Secondary (decision log 2026-11-30): efficient, and for repair
     changed / unnecessary_change. Unparseable or 'unclear' counts as not valid (intention-to-evaluate)."""
     obj = parse_json(text) if view != "free_generation" else ({"text": text} if text and text.strip() else None)
     out = {"task_id": task.task_id, "view": view, "variant": variant, "parsed": obj is not None, "correct": False}
     if obj is None:
+        if view in ("constrained_generation", "free_generation", "repair"):
+            out["mapping_status"] = "underspecified"       # the model gave no readable plan
         return out
     from statvalid.generators.families import NAIVE, recognition_pair
     ids = recognition_pair(task.mechanism)
@@ -65,9 +97,11 @@ def score(task: Task, gold: Gold, view: str, variant: int, text: str, extraction
             plan = ext.get("plan") if ext else None
         else:
             plan = obj.get("plan")
-        proc = plan_to_procedure(task, plan)
+        status, bad, rel = mapping_status(task, plan, gold)
+        out.update(mapping_status=status, contradictory_fields=",".join(bad), contradiction_relevant=rel)
+        proc = plan_to_procedure(task, plan) if status in ("specified_supported", "specified_invalid") else None
         out["procedure"] = proc
-        out["correct"] = proc in gold.valid
+        out["correct"] = status == "specified_supported"
         out["efficient"] = proc in gold.efficient
         if view == "repair":
             conv = NAIVE[task.mechanism]
