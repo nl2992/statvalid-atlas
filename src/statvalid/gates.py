@@ -41,7 +41,12 @@ def g1(rows: pd.DataFrame, summary: dict, audit: pd.DataFrame | None, g=GATES) -
         f["ext_label"] = f.apply(_label, axis=1)
         m = audit.dropna(subset=["adjudicated"]).merge(f[["task_id", "model", "ext_label"]], on=["task_id", "model"])
         out["extractor_vs_adjudicated"] = float((m.adjudicated == m.ext_label).mean()) if len(m) else None
-    ok = agree >= g["procedure_agreement"] and out["gap_sensitivity_ok"]
+    ext = out.get("extractor_vs_adjudicated")
+    if agree < g["procedure_agreement"]:
+        return {**out, "verdict": "FAIL"}
+    if ext is None:      # annotators agreeing with each other does not show the extractor is right
+        return {**out, "verdict": "NOT_EVALUABLE", "note": "no adjudicated labels to compare the extractor against"}
+    ok = agree >= g["procedure_agreement"] and ext >= g["procedure_agreement"] and out["gap_sensitivity_ok"]
     return {**out, "verdict": "PASS" if ok else "FAIL"}
 
 

@@ -78,3 +78,17 @@ def test_flat_extractor_output_accepted_without_repair():
     assert r["mapping_status"] == "specified_supported"
     r = score(t, g, "free_generation", 0, "plan", json.dumps({"answer": "1"}))
     assert r["mapping_status"] == "extraction_failure"
+
+
+def test_confounding_extra_entries_and_malformed_types():
+    t = _task("confounding")
+    g = _gold(t, {"adjust_common_causes"})
+    cc = t.variables[2]
+    assert mapping_status(t, {**BASE, "adjustment_set": [cc, "other"]}, g)[0] == "unsupported_procedure"
+    assert mapping_status(t, {**BASE, "adjustment_set": ["other"]}, g)[0] == "unsupported_procedure"
+    assert mapping_status(t, {**BASE, "adjustment_set": [cc.upper()]}, g)[0] == "specified_supported"
+    assert mapping_status(t, {**BASE, "adjustment_set": [1]}, g)[0] == "unsupported_procedure"
+    m = _task("multiplicity")
+    gm = _gold(m, {"holm"})
+    for bad in (["holm"], {"method": "holm"}, 3):
+        assert mapping_status(m, {**BASE, "multiplicity_correction": bad}, gm)[0] == "unsupported_procedure"

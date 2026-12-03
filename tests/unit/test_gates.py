@@ -34,3 +34,11 @@ def test_g1_audit_agreement():
     assert g1(rows, s, ok)["annotator_agreement"] == 1.0
     bad = ok.assign(ann2=["none"] * 20 + ["holm"] * 20)
     assert g1(rows, s, bad)["verdict"] == "FAIL"
+
+
+def test_g1_requires_adjudicated_extractor_check():
+    rows = _rows()
+    s = summarise(rows, B=100)
+    f = rows[rows.view == "free_generation"].head(40)
+    ok = pd.DataFrame({"task_id": f.task_id, "model": f.model, "ann1": "holm", "ann2": "holm"})
+    assert g1(rows, s, ok)["verdict"] == "NOT_EVALUABLE"
