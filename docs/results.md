@@ -5,25 +5,26 @@ Every result is listed under an immutable run ID. Exploratory pilots only; nothi
 ## P1 pilot, run `p1-1299132d` (2026-12-03)
 Frozen config `configs/pilot/p1.yaml`; 120 g0.2 tasks (30 lineages) x llama3.2:3b and phi4-mini (Q4_K_M) x 7 calls; shared extractor phi4-mini (x0.2, **shares weights with one evaluated model**); 1,681 attempts logged (1,680 ok, 1 transport timeout) against a cap of 1,760. Table `artifacts/tables/p1-1299132d.csv`, analysis `artifacts/runs/p1-1299132d/analysis.json`. 5 of 120 tasks have ambiguous gold and are excluded from the primary analysis (230 of 240 model-task pairs analysed). No human mapping audit yet, so **G1 is not evaluable**.
 
+**Scoring version.** Numbers below are scoring v2 (cache re-scored with no new calls, after the Codex round 1 review found that a bare string such as `"age"` for the adjustment set was rejected; v2 reads it as a one-element list, a format tolerance only). The original v1 analysis is kept as `analysis_scoring-v1.json` / `p1-1299132d-scoring-v1.csv` (v1 macro G 0.454, delta -0.201; v1 was also wrong in labelling status counts "n=230" over 240 rows). The endpoint is *validity of the mapped mechanism-specific registry choice* plus contradiction checks; it does not verify every detail of a full workflow.
+
 Primary pre-declared metrics (macro over model x mechanism x condition; 95% lineage-bootstrap CI):
 
 | metric | estimate | CI |
 |---|---|---|
 | R (recognised in both orders) | 0.252 | [0.229, 0.277] |
-| G (valid, faithfully mapped free-text plan) | 0.454 | [0.427, 0.479] |
-| delta = R - G | -0.201 | [-0.231, -0.167] |
-| discrepancy R=1,G=0 | 0.206 | [0.179, 0.237] |
-| reverse R=0,G=1 | 0.407 | [0.390, 0.421] |
+| G (valid, faithfully mapped free-text plan) | 0.519 | [0.467, 0.571] |
+| delta = R - G | -0.267 | [-0.322, -0.211] |
+| discrepancy R=1,G=0 | 0.189 | [0.159, 0.222] |
+| reverse R=0,G=1 | 0.456 | [0.415, 0.495] |
 | delta if all unsupported/contradictory/extraction rows were valid | -0.354 | [-0.387, -0.319] |
 
-Gate report: G0 PASS (>= 90% resolvable in every mechanism); G1 NOT_EVALUABLE; **G2 FAIL** on the pre-declared macro criterion. By the protocol the expansion decision is "do not expand".
+Gate report: G0 PASS; G1 NOT_EVALUABLE (no human audit; sensitivity to the unsupported/contradictory rows is large); **G2 FAIL** on the pre-declared macro criterion; expansion decision "do not expand".
 
-Why the macro delta is negative (read before interpreting):
-- **Valid controls: R = 0.00 for both models.** On controls the correct recognition answer is "both"; neither model ever gave it (always picked one proposal). The consequence view is also 0.00 on controls (both models always predict "worse than reported"). Fault: R = 0.49, G = 0.26.
-- Fault-only (a pre-declared breakdown, not a redefined endpoint): delta = +0.233; P(G=0 | R=1) = 0.825 (57 recognised faults); four cells on faults: both 0.086, discrepancy 0.405, reverse 0.172, neither 0.336. llama delta +0.155, phi +0.310.
-- Fault cells meeting the G2 per-cell pattern (delta >= 0.15, R >= 0.70, G <= 0.85): 5 cells across 4 mechanisms and 2 models; but the macro criterion fails, so G2 FAILS as written.
-- Mechanisms are very uneven (fault R / G, llama | phi): multiplicity 1.00/0.00 | 1.00/0.78; dependence 1.00/0.33 | 0.56/0.00; leakage 0.40/0.00 | 1.00/0.00; confounding 0.10/0.00 | 1.00/0.00; model_selection 0.00/1.00 | 0.00/0.90 (recognition fails, generation works); optional_stopping 0.00/0.10 | 0.00/0.00 (both fail).
-- Recognition shows strong position sensitivity (phi fault order A 0.83 vs order B 0.59).
-- Free-generation mapping statuses (n=230): supported 106, invalid 72, **unsupported_procedure 37 (34 in confounding)**, underspecified 25. The confounding G = 0 is therefore entirely mapping-driven (G_hi = 1.00): the extractor's adjustment-set output is mostly outside the strict {common cause} rule. This is exactly what the human audit must resolve before any confounding claim.
+What drives the sign (descriptive, from `analysis.json`):
+- **Valid controls: R = 0.00 in both option orders for both models** ("both" is never chosen), and consequence prediction is also 0.00 on controls. The macro delta mostly reflects this over-flagging of valid designs, not a failure to generate.
+- **Fault-only** (pre-declared breakdown, not a replacement endpoint): R 0.505, G 0.334, delta +0.170 equal-cell macro (pooled +0.155; n=116 model-tasks); discrepancy 0.379, reverse 0.208. Single-order recognition accuracy on faults: order A 0.776, order B 0.629 (position sensitivity).
+- **Baselines on the same gold (resolvable tasks):** the always-reference procedure is valid in 100% of faults and controls in every mechanism; the conventional procedure is valid in 0% of faults and 100% of controls. So on validity alone a trivial policy beats both LLMs (G on controls ~0.67); any LLM advantage would have to be efficiency, adaptation or broader procedure support, none of which this pilot tests.
+- Free-generation mapping statuses (eligible n=230): supported 121, invalid 65, unsupported 20, underspecified 24. Confounding fault G is now 0.395 (v1: 0.000) overall for that mechanism, so confounding conclusions are scoring-version-sensitive and need the human audit.
+- Mechanisms are very uneven; model_selection recognition fails (R=0) while generation works; optional_stopping fails in both views.
 
 Limits: two small quantised models; exploratory; extractor shares weights with phi; no human audit; 30 lineages; evaluator draws 2,000 (pilot). No claim of a general recognition-generation gap is supported by this run.

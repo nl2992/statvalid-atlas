@@ -29,7 +29,13 @@ def parse_json(text: str):
 
 
 def _adj_set(v):
-    """Normalised adjustment set, or None if the value is not a list of strings."""
+    """Normalised adjustment set, or None. A bare string naming variables ("age" or "age, sex") is read as a list: a
+    format tolerance only (the extractor often drops the brackets), never a content repair. Markers such as
+    'unclear' are not variable names and stay None."""
+    if isinstance(v, str):
+        if v.strip().lower() in _MARKERS or not v.strip():
+            return None
+        v = [x for x in re.split(r",|;|and", v) if x.strip()]
     if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
         return None
     return {x.strip().lower() for x in v}
