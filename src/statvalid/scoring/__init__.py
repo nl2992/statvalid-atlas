@@ -49,6 +49,17 @@ STATUSES = ("specified_supported", "specified_invalid", "underspecified", "unsup
 _MARKERS = ("unclear", "contradictory", "unsupported")
 
 
+def _plan_of(ext):
+    """The extractor often returns the six fields without the wrapping {"plan": ...}. Accept that format deviation
+    (content is never repaired); anything with no plan fields stays an extraction failure."""
+    if not isinstance(ext, dict):
+        return None
+    if "plan" in ext:
+        return ext["plan"]
+    from statvalid.schemas import PLAN_FIELDS
+    return ext if set(ext) & set(PLAN_FIELDS) else None
+
+
 def mapping_status(task: Task, plan, gold: Gold) -> tuple[str, list[str], bool]:
     """Classify a mapped plan. Returns (status, contradictory_fields, contradiction_in_relevant_field).
 
@@ -94,7 +105,7 @@ def score(task: Task, gold: Gold, view: str, variant: int, text: str, extraction
         if view == "free_generation":
             ext = parse_json(extraction_text or "")
             out["extracted"] = ext is not None
-            plan = ext.get("plan") if ext else None
+            plan = _plan_of(ext)
         else:
             plan = obj.get("plan")
         status, bad, rel = mapping_status(task, plan, gold)
