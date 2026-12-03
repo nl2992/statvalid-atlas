@@ -28,3 +28,16 @@ What drives the sign (descriptive, from `analysis.json`):
 - Mechanisms are very uneven; model_selection recognition fails (R=0) while generation works; optional_stopping fails in both views.
 
 Limits: two small quantised models; exploratory; extractor shares weights with phi; no human audit; 30 lineages; evaluator draws 2,000 (pilot). No claim of a general recognition-generation gap is supported by this run.
+
+## P2 run `p2-qwen3.5_4b-ae428fb0` (2026-12-03), exploratory
+`qwen3.5:4b` (Q4_K_M, thinking switched off; model id `...:nothink`), same 120 tasks, prompts, decoding and shared extractor (phi4-mini, x0.2) as P1; 840 calls, 0 errors, 0 empty outputs, cap 880. Table `artifacts/tables/p2-qwen3.5_4b-ae428fb0.csv`. Scoring v2. Still no human audit (G1 not evaluable) and the extractor still shares weights with one evaluated model (phi, not qwen).
+
+| | qwen3.5:4b alone | 3 models pooled equally (llama, phi, qwen) |
+|---|---|---|
+| macro R / G / delta (primary, pre-declared) | 0.333 / 0.687 / -0.354 | 0.279 / 0.575 / -0.296 |
+| fault-only R / G / delta (macro) | 0.667 / 0.537 / +0.130 | 0.559 / 0.402 / +0.157 |
+| fault-only discrepancy / reverse | 0.296 / 0.167 | 0.351 / 0.194 |
+
+- All three models score R = 0.00 on valid controls in both orders: none ever answers "both". This now looks like a robust interface/over-flagging behaviour of small models on this prompt, and the pre-declared macro delta cannot be read as a generation deficit. The P3 draft separates it.
+- qwen3.5:4b generates better than llama/phi (fault G 0.54; control G 0.84; constrained 0.62/0.95), and recognises faults at order0 0.66 / order1 0.83. Mechanism fault R (qwen): dependence/leakage/model_selection/multiplicity 1.00, confounding 0.50, optional_stopping 0.00.
+- Fault-only delta is positive for every model (llama +0.155, phi +0.310 in v1 pooled terms, qwen +0.130) but the 3-model figure (+0.157) is a descriptive aggregate, not a confirmatory test; G2 as pre-declared still FAILS and G1 is not evaluable.
