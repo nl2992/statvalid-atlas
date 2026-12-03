@@ -69,3 +69,11 @@ def test_transport_error_logged_counts_and_not_cached(tmp_path):
 def test_cli_info():
     r = CliRunner().invoke(app, ["info"])
     assert r.exit_code == 0 and "30 lineages" in r.output
+
+
+def test_run_id_is_date_free_and_config_bound(monkeypatch):
+    import time
+    from statvalid.freeze import run_id
+    a = run_id("p1", b"cfg")
+    monkeypatch.setattr(time, "strftime", lambda *x: "29990101")
+    assert run_id("p1", b"cfg") == a and run_id("p1", b"cfg2") != a

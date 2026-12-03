@@ -4,6 +4,7 @@ Run ID p0-<date>-<config hash8>. Outputs: artifacts/tables/<run_id>.csv (scored 
 artifacts/runs/<run_id>/cache.jsonl (raw outputs, gitignored) and manifest.json.
 """
 import argparse
+import collections
 import hashlib
 import json
 import subprocess
@@ -60,7 +61,9 @@ def check_digest(p, m):
         assert p.meta["digest"].removeprefix("sha256:").startswith(m["digest"][:12]), f"{m['tag']}: installed digest differs from the frozen config"
 
 
-run_id = f"{name}-{time.strftime('%Y%m%d')}-{hashlib.sha256(raw).hexdigest()[:8]}" + (f"-smoke{a.limit_tasks}" if a.limit_tasks else "")
+from statvalid.freeze import run_id as make_run_id
+run_id = make_run_id(name, raw)   # smoke runs share the ledger, so they count toward the cap
+table_id = run_id + (f"-smoke{a.limit_tasks}" if a.limit_tasks else "")
 rd = ROOT / "artifacts" / "runs" / run_id
 if not a.dry_run:
     rd.mkdir(parents=True, exist_ok=True)
@@ -79,14 +82,14 @@ for m in cfg["models"]:
         print("ok", p.model_id)
         continue
     models.append(p.meta | {"model_id": p.model_id})
-    k = keep if not a.limit_tasks else (lambda tr, c=[0]: keep(tr) and (c.__setitem__(0, c[0] + 1) or c[0] <= a.limit_tasks))
+    k = keep if not a.limit_tasks else (lambda tr, c=collections.Counter(): keep(tr) and (c.update([tr.lineage_id.split("-")[0]]) or c[tr.lineage_id.split("-")[0]] <= a.limit_tasks))   # first N tasks PER mechanism
     frames.append(run(p, draws=cfg["gold_draws"], cache_path=rd / "cache.jsonl", keep=k, extractor=ext_p, max_calls=a.max_calls))
     print(tag, "done", round(time.time() - t0), "s", flush=True)
 if a.dry_run:
     print(f"dry run ok: {run_id}; planned {cfg.get('budget', {}).get('planned_calls')} calls, cap {a.max_calls}; extractor {ex_tag}")
     raise SystemExit
 df = pd.concat(frames, ignore_index=True)
-df.to_csv(ROOT / "artifacts" / "tables" / f"{run_id}.csv", index=False)
+df.to_csv(ROOT / "artifacts" / "tables" / f"{table_id}.csv", index=False)
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
 dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "src", "scripts", "configs"], capture_output=True, text=True, cwd=ROOT).stdout.strip())
 (rd / "manifest.json").write_text(json.dumps({"run_id": run_id, "config_sha256": hashlib.sha256(raw).hexdigest(), "git_commit": commit,
