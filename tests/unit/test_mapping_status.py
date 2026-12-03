@@ -68,3 +68,13 @@ def test_mock_extractor_flags_contradiction():
     e = _mock_extract("Use holm correction, and also no correction. fixed sample.")
     assert e["multiplicity_correction"] == "contradictory"
     assert all(set(STATUSES) >= {"underspecified"} for _ in [0])
+
+
+def test_flat_extractor_output_accepted_without_repair():
+    import json
+    t = _task("multiplicity")
+    g = _gold(t, {"holm"})
+    r = score(t, g, "free_generation", 0, "plan", json.dumps(BASE))
+    assert r["mapping_status"] == "specified_supported"
+    r = score(t, g, "free_generation", 0, "plan", json.dumps({"answer": "1"}))
+    assert r["mapping_status"] == "extraction_failure"
