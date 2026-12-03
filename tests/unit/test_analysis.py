@@ -39,3 +39,9 @@ def test_careful_mock_has_no_gap_on_faults():
     s = summarise(_rows("careful"), B=200)
     assert abs(s["by_condition"]["fault"]["delta"]) < 1e-9 and s["by_condition"]["fault"]["R"] == 1.0
     assert s["by_condition"]["valid_control"]["R"] == 0.0
+
+
+def test_baselines_from_gold_table():
+    from statvalid.analysis import baselines
+    b = baselines("artifacts/tables/gold-g0.2-e0.2-2000.csv")
+    assert b["reference"] == {"fault": 1.0, "valid_control": 1.0} and b["conventional"]["fault"] == 0.0

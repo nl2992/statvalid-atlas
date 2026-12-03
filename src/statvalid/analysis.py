@@ -109,4 +109,14 @@ def summarise(rows: pd.DataFrame, B: int = 10000, seed: int = 20261203, **kw) ->
             "four_cell_macro": four, "four_cell_counts": counts, "by_model": sub("model"),
             "by_mechanism": sub("mechanism"), "by_condition": sub("condition"),
             "by_model_mechanism_condition": sub(KEYS), "mapping_status_free_generation": status, "mapping_status_n": status_n,
-            "recognition_diagnostics": rec_diag, "fault_only": fault_only}
+            "recognition_diagnostics": rec_diag, "fault_only": fault_only,
+            "models": sorted(rows.model.unique())}
+
+
+def baselines(gold_csv) -> dict:
+    """Valid rate of fixed policies on the resolvable gold, by condition (reference, conventional). A trivial policy that is
+    always valid shows validity alone cannot demonstrate an LLM benefit."""
+    g = pd.read_csv(gold_csv)
+    g = g[g.resolvable]
+    return {role: {c: float((x.verdict == "valid").mean()) for c, x in g[g.role == role].groupby("condition")}
+            for role in ("reference", "conventional")}
