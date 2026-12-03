@@ -30,15 +30,22 @@ class OllamaProvider(Provider):
         digest = next((m["digest"] for m in tags if m["name"] == tag), "unknown")
         self.meta = {"tag": tag, "digest": digest, "quantization": det.get("quantization_level"),
                      "parameter_size": det.get("parameter_size"), "family": det.get("family"), "format": det.get("format")}
-        self.model_id = f"ollama:{tag}@{digest[:12]}:{det.get('quantization_level')}"
+        # Thinking models would spend the 512-token cap on hidden reasoning; switch it off and say so in the model id
+        # (models without the capability keep their old id, so existing cache keys are unchanged).
+        self.think_off = "thinking" in (info.get("capabilities") or [])
+        self.model_id = f"ollama:{tag}@{digest[:12]}:{det.get('quantization_level')}" + (":nothink" if self.think_off else "")
+        self.meta["think"] = False if self.think_off else None
         self.last = {}
 
     def complete(self, prompt: str) -> str:
         d = self.decoding
         t0 = time.time()
-        out = _post("/api/generate", {"model": self.tag, "prompt": prompt, "stream": False,
-                                      "options": {"temperature": d["temperature"], "num_predict": d["max_tokens"],
-                                                  "seed": d["seed"], "num_ctx": d["num_ctx"]}})
+        body = {"model": self.tag, "prompt": prompt, "stream": False,
+                "options": {"temperature": d["temperature"], "num_predict": d["max_tokens"],
+                                                  "seed": d["seed"], "num_ctx": d["num_ctx"]}}
+        if self.think_off:
+            body["think"] = False
+        out = _post("/api/generate", body)
         self.last = {"seconds": time.time() - t0, "prompt_tokens": out.get("prompt_eval_count"),
                      "output_tokens": out.get("eval_count"), "done_reason": out.get("done_reason")}
         return out.get("response", "")
