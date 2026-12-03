@@ -28,6 +28,13 @@ def parse_json(text: str):
         return None
 
 
+def _adj_set(v):
+    """Normalised adjustment set, or None if the value is not a list of strings."""
+    if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
+        return None
+    return {x.strip().lower() for x in v}
+
+
 def plan_to_procedure(task: Task, plan) -> str | None:
     """Map the mechanism-relevant plan field to a registry id; None if missing or off-schema."""
     if not isinstance(plan, dict):
@@ -37,10 +44,15 @@ def plan_to_procedure(task: Task, plan) -> str | None:
     if v == "unclear":
         return None
     if task.mechanism == "confounding":
-        if not isinstance(v, list):
+        s = _adj_set(v)
+        if s is None:
             return None
         common_cause = task.variables[2]
-        return "adjust_common_causes" if any(str(x).strip().lower() == common_cause for x in v) else "unadjusted"
+        if s == {common_cause}:
+            return "adjust_common_causes"
+        return "unadjusted" if not s else None     # any other non-empty set is outside the registry
+    if not isinstance(v, str):
+        return None
     return VALUE_TO_PROC[task.mechanism].get(v)
 
 
@@ -79,7 +91,12 @@ def mapping_status(task: Task, plan, gold: Gold) -> tuple[str, list[str], bool]:
     v = plan.get(rel)
     if rel not in plan or v == "unclear":
         return "underspecified", [], False
-    if v == "unsupported" or (task.mechanism == "confounding" and not isinstance(v, list)) or             (task.mechanism != "confounding" and v not in VALUE_TO_PROC[task.mechanism]):
+    if v == "unsupported":
+        return "unsupported_procedure", [], False
+    if task.mechanism == "confounding":
+        if plan_to_procedure(task, plan) is None:
+            return "unsupported_procedure", [], False
+    elif not isinstance(v, str) or v not in VALUE_TO_PROC[task.mechanism]:
         return "unsupported_procedure", [], False
     proc = plan_to_procedure(task, plan)
     return ("specified_supported" if proc in gold.valid else "specified_invalid"), [], False
