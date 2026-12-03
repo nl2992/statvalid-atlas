@@ -16,3 +16,8 @@ def prompt_hash() -> str:
                 h.update(render(t, v, var).encode())
         h.update(render_extraction(t, "<plan>").encode())
     return h.hexdigest()
+
+
+def run_id(name: str, config_bytes: bytes) -> str:
+    """Date-free, so a resumed run lands on the same ledger and the attempt cap carries over."""
+    return f"{name}-{hashlib.sha256(config_bytes).hexdigest()[:8]}"
