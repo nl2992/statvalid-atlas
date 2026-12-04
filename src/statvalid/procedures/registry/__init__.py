@@ -9,12 +9,14 @@ from __future__ import annotations
 import numpy as np
 
 from statvalid.procedures.reference import (
+    collider,
     confounding,
     dependence,
     leakage,
     model_selection,
     multiplicity,
     optional_stopping,
+    preprocessing,
 )
 
 MECHANISMS = {
@@ -25,6 +27,10 @@ MECHANISMS = {
     "model_selection": model_selection,
     "confounding": confounding,
 }
+# Registry v2 (additive): new mechanisms with their own proposal blocks. The six mechanisms above, their proposal
+# blocks and therefore every frozen p1/p2 prompt are untouched.
+MECHANISMS_V2 = {"collider": collider, "preprocessing": preprocessing}
+MECHANISMS.update(MECHANISMS_V2)
 
 
 def procedures(mechanism: str) -> dict[str, str]:
