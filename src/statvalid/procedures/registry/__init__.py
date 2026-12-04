@@ -47,13 +47,17 @@ def classify(mechanism: str, value: float, se: float, z: float = 2.0) -> str:
 EVALUATOR_VERSION = "e0.2"   # e0.2: efficiency measures; model selection uses 2n held-out items
 
 
-def evaluate(mechanism: str, proc: str, latent: dict, draws: int, seed: int) -> dict:
+EVALUATOR_NEXT = "e0.3"   # e0.3: leakage forecast_time_features uses w when available at forecast time; all else = e0.2
+
+
+def evaluate(mechanism: str, proc: str, latent: dict, draws: int, seed: int, version: str = EVALUATOR_VERSION) -> dict:
     """Run one registry procedure on fresh evaluator draws. The same seed gives common random numbers across methods."""
     mod = MECHANISMS[mechanism]
-    value, se = mod.operating_characteristic(proc, latent, draws, np.random.default_rng(seed))
+    kw = {"version": version} if getattr(mod, "VERSIONED", False) else {}
+    value, se = mod.operating_characteristic(proc, latent, draws, np.random.default_rng(seed), **kw)
     out = {"procedure": proc, "value": value, "se": se, "verdict": classify(mechanism, value, se)}
     if getattr(mod, "EFFICIENCY", None):
-        out["eff"], out["eff_se"] = mod.efficiency(proc, latent, draws, np.random.default_rng(seed + 1))
+        out["eff"], out["eff_se"] = mod.efficiency(proc, latent, draws, np.random.default_rng(seed + 1), **kw)
     return out
 
 
