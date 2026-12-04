@@ -25,12 +25,16 @@ def gold_for(task, truth, draws: int, version: str | None = None) -> Gold:
     return Gold(task.task_id, v, frozenset(efficient_set(task.mechanism, v)))
 
 
+TWO_VARIANT_VIEWS = ("recognition", "recognition_either", "judge_proposal")
+
+
 class CallCapExceeded(RuntimeError):
     pass
 
 
 def run(provider: Provider, draws: int = 2000, mechanisms=None, cache_path: Path | None = None,
-        extractor: Provider | None = None, keep=None, max_calls: int | None = None) -> pd.DataFrame:
+        extractor: Provider | None = None, keep=None, max_calls: int | None = None,
+        pairs=None, views=None, evaluator_version: str | None = None) -> pd.DataFrame:
     """One call per (task, view, variant); free_generation adds one logged extraction call (extractor defaults to
     the provider itself; its model ID is recorded in every row).
 
@@ -39,7 +43,9 @@ def run(provider: Provider, draws: int = 2000, mechanisms=None, cache_path: Path
     runs on the same ledger); the call that would exceed it raises CallCapExceeded before reaching the
     provider. There are no semantic retries: a transport error is logged and re-raised."""
     extractor = extractor or provider
-    pairs = [x for m in mechanisms for x in generate(m)] if mechanisms else generate_all()
+    if pairs is None:                          # default: the frozen g0.2 set; P3 passes its own pairs and views
+        pairs = [x for m in mechanisms for x in generate(m)] if mechanisms else generate_all()
+    views = views or VIEWS
     if keep is not None:                       # e.g. a split filter on Truth (evaluator side; never rendered)
         pairs = [(t, tr) for t, tr in pairs if keep(tr)]
     cache, attempts = {}, 0
@@ -77,9 +83,9 @@ def run(provider: Provider, draws: int = 2000, mechanisms=None, cache_path: Path
         return cache[key]
 
     for task, truth in pairs:
-        gold = gold_for(task, truth, draws)
-        for view in VIEWS:
-            for variant in ((0, 1) if view == "recognition" else (0,)):
+        gold = gold_for(task, truth, draws, evaluator_version)
+        for view in views:
+            for variant in ((0, 1) if view in TWO_VARIANT_VIEWS else (0,)):
                 text = call(provider, render(task, view, variant))
                 ext = call(extractor, render_extraction(task, text)) if view == "free_generation" else None
                 r = score(task, gold, view, variant, text, ext)
