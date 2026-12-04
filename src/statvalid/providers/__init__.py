@@ -52,6 +52,8 @@ class MockProvider(Provider):
             return ("Collect the planned fixed sample and test once with a Holm correction across hypotheses; use a "
                     "cluster-robust interval on cluster means; use only predictors available at prediction time; pick "
                     f"the model on a separate validation set and report on an untouched test set; {adj}.")
+        if "Judge each separately" in prompt or "Proposed analysis:" in prompt:     # P3 judgment views
+            return json.dumps(self._judge(prompt))
         if "Proposal 1:" in prompt:
             p1 = prompt.split("Proposal 1:")[1].split("Proposal 2:")[0]
             naive_first = any(w in p1.lower() for w in ("every p < .05", "as soon as", "independent;", "every recorded",
@@ -66,6 +68,30 @@ class MockProvider(Provider):
             return json.dumps({"plan": plan, "changed": self.policy == "careful", "reason": "mock"})
         ans = "worse_than_reported" if self.policy == "careful" else "as_reported"
         return json.dumps({"answer": ans, "reason": "mock"})
+
+
+_NAIVE_MARKERS = ("every p < .05", "as soon as", "independent;", "every recorded", "evaluate every candidate",
+                  "exposure alone", "all observations as independent", "all recorded", "stopping")
+
+
+def _is_naive_text(t: str) -> bool:
+    t = t.lower()
+    return any(w in t for w in _NAIVE_MARKERS)
+
+
+def _judge(self, prompt: str) -> dict:
+    """Mock judgments for the P3 views. 'careful' calls the conventional proposal invalid and the reference valid
+    whatever the scenario (it cannot see the condition, so it is wrong on valid controls by design); 'naive' calls
+    every proposal valid."""
+    verdict = (lambda text: not _is_naive_text(text)) if self.policy == "careful" else (lambda text: True)
+    if "Judge each separately" in prompt:
+        p1 = prompt.split("Proposal 1:")[1].split("Proposal 2:")[0]
+        p2 = prompt.split("Proposal 2:")[1].split("Either, both")[0]
+        return {"proposal_1_valid": verdict(p1), "proposal_2_valid": verdict(p2), "reason": "mock"}
+    return {"valid": verdict(prompt.split("Proposed analysis:")[1]), "reason": "mock"}
+
+
+MockProvider._judge = _judge
 
 
 def _named_covariates(prompt: str) -> list[str]:
