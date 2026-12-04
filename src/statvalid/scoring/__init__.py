@@ -124,6 +124,15 @@ def score(task: Task, gold: Gold, view: str, variant: int, text: str, extraction
         valid = gold.valid & {a, b}
         want = "both" if valid == {a, b} else "1" if valid == {a} else "2" if valid == {b} else "neither"
         out["correct"] = str(obj.get("answer")) == want
+    elif view == "recognition_either":
+        a, b = (ids[0], ids[1]) if variant == 0 else (ids[1], ids[0])
+        v1, v2 = obj.get("proposal_1_valid"), obj.get("proposal_2_valid")
+        ok = isinstance(v1, bool) and isinstance(v2, bool)          # strict booleans; anything else is incorrect
+        out["correct"] = bool(ok and v1 == (a in gold.valid) and v2 == (b in gold.valid))
+    elif view == "judge_proposal":
+        pid = ids[0] if variant == 0 else ids[1]
+        v = obj.get("valid")
+        out["correct"] = bool(isinstance(v, bool) and v == (pid in gold.valid))
     elif view in ("constrained_generation", "free_generation", "repair"):
         if view == "free_generation":
             ext = parse_json(extraction_text or "")
