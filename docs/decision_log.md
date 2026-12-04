@@ -78,3 +78,6 @@ Entries are dated. Record each threshold **before** the run it governs.
 - Leakage `forecast_time_features` now has an e0.3 path that uses [x, w] when w is available at forecast time; e0.2 stays the default, so frozen p1/p2 configs and gold tables reproduce unchanged. Other mechanisms ignore `version`.
 - `registry.evaluate(..., version=)` and `runner.gold_for(..., version=)` expose it; EVALUATOR_NEXT = "e0.3". Tests: tests/unit/test_evaluator_e03.py (e0.2 unchanged, e0.3 matches all_recorded_features when w is available, identical when w is unavailable).
 - Still to build for P3: g0.3 structural lineages, own-plan judgment and "both"-aware views, fault-only primary endpoint wiring, p3 config. No model calls made.
+
+## 2026-12-04 — P3 judgment views added (P3 piece 3)
+- `rendering.P3_VIEWS = ["recognition_either", "judge_proposal"]`: recognition_either asks for per-proposal validity (true/false each) with an explicit "either, both or neither" statement, which addresses the R=0-on-controls interface confound (no model answered "both"); judge_proposal shows one proposal per prompt. `VIEWS` is unchanged, so frozen p1/p2 prompts and hashes are untouched. Scoring for these views and the P3 config are still to do. No model calls. Tests: tests/unit/test_p3_views.py.
