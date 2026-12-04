@@ -90,3 +90,16 @@ Entries are dated. Record each threshold **before** the run it governs.
 - Not yet built: confounding (collider/mediator) and leakage (preprocessing leak) structural lineages, which need new evaluator logic; a P3 config and runner wiring. 24 tasks / 6 lineages is a development set, to be authored-reviewed by a human before freezing.
 - 2026-12-04: `runner.run` accepts `pairs`, `views` and `evaluator_version` (defaults reproduce p1/p2 exactly; full suite unchanged). Two-variant views = recognition, recognition_either, judge_proposal. `configs/pilot/p3-skeleton.yaml` records the intended P3 design as an explicit NOT-FROZEN skeleton (extractor, models, caps TBD); nothing may be run from it. Mock provider does not yet answer the P3 views, so the runner test checks plumbing only.
 - 2026-12-04: MockProvider answers the P3 judgment views (careful = conventional invalid, reference valid; naive = all valid). On resolvable-gold faults the careful mock scores 1.0 on both views, confirming scoring end to end; on valid controls it is wrong by design. Deferred (decision): structural confounding (collider/mediator) and leakage (preprocessing) lineages need a NEW registry procedure (e.g. adjust_all_covariates), which would change every proposal block and invalidate the frozen prompt hash. Do this only as a deliberate registry v2 at the P3 freeze, not piecemeal.
+
+## 2026-12-04: registry v2 (additive): collider adjustment and pre-split screening
+
+Two new mechanisms, `collider` and `preprocessing`, added as `MECHANISMS_V2` with their own proposal blocks. The six
+original mechanisms, their proposal blocks and every frozen p1/p2 prompt hash are untouched (test_v1_untouched).
+- `collider`: conditioning on a covariate recorded after the outcome biases the exposure slope (the reverse of
+  confounding). Criterion: 95% interval coverage >= 0.93. Control: the covariate is a pre-exposure baseline, so both
+  procedures are valid.
+- `preprocessing`: screening features on all rows before the split inflates reported test error optimism (mean
+  relative optimism <= 10%). Control: nothing to screen (p == k, features fixed from prior literature).
+- `generators/structural_v2.py` (g0.3-v2): 24 tasks, 6 lineages. Gold verified by simulation in
+  tests/unit/test_structural_v2.py. Still unreviewed by a human; counts toward P3 only after the audit.
+- Not yet done: render/score/mock support for the new mechanisms in the runner, and the P3 freeze (prompt hash, caps).

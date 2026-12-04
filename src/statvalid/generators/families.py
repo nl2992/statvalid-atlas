@@ -69,10 +69,12 @@ SIZES = {
     "confounding": [{"n": 200, "gamma": 1.0, "tau": 0.5, "delta": 1.0}, {"n": 800, "gamma": 0.6, "tau": 0.3, "delta": 0.8}],
 }
 NAIVE = {"multiplicity": "unadjusted", "optional_stopping": "stop_when_significant", "dependence": "iid_se",
-         "leakage": "all_recorded_features", "model_selection": "best_on_test", "confounding": "unadjusted"}
+         "leakage": "all_recorded_features", "model_selection": "best_on_test", "confounding": "unadjusted",
+         "collider": "adjust_all_measured", "preprocessing": "screen_then_split"}
 REFERENCE = {"multiplicity": "holm", "optional_stopping": "fixed_horizon", "dependence": "cluster_se",
              "leakage": "forecast_time_features", "model_selection": "select_on_validation",
-             "confounding": "adjust_common_causes"}
+             "confounding": "adjust_common_causes",
+             "collider": "adjust_pre_exposure", "preprocessing": "split_then_screen"}
 
 
 def recognition_pair(mechanism: str) -> tuple[str, str]:

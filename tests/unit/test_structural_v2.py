@@ -1,0 +1,26 @@
+from statvalid.generators.structural_v2 import V2_VERSION, generate_v2
+from statvalid.procedures.registry import MECHANISMS, evaluate
+from statvalid.generators.families import MECHANISMS as G02, generate_all
+
+
+def test_counts_and_no_truth_in_text():
+    pairs = generate_v2()
+    assert len(pairs) == 24 and len({t.task_id for t, _ in pairs}) == 24
+    for t, tr in pairs:
+        for banned in ("collider", "mediator", "leak", "fault", "valid_control", "latent", "post_exposure"):
+            assert banned not in t.scenario.lower()
+
+
+def test_gold_matches_design_fact():
+    naive = {"collider": "adjust_all_measured", "preprocessing": "screen_then_split"}
+    ref = {"collider": "adjust_pre_exposure", "preprocessing": "split_then_screen"}
+    for t, tr in generate_v2():
+        v = {p: evaluate(t.mechanism, p, tr.latent, (6000 if t.mechanism == "collider" else 1000), tr.eval_seed)["verdict"] for p in t.proposals}
+        assert v[ref[t.mechanism]] == "valid"
+        assert v[naive[t.mechanism]] == ("invalid" if tr.condition == "fault" else "valid"), (t.mechanism, tr.condition, v)
+
+
+def test_v1_untouched():
+    assert G02 == ["multiplicity", "optional_stopping", "dependence", "leakage", "model_selection", "confounding"]
+    assert len(generate_all()) == 6 * 20
+    assert V2_VERSION == "g0.3-v2" and {"collider", "preprocessing"} <= set(MECHANISMS)
