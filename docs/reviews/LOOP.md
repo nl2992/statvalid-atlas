@@ -16,3 +16,4 @@ Hard rules: local-model calls only through the frozen runner (cap + ledger); no 
 | round | date | Codex 6.1 medium | idea-evaluator | main blockers |
 |---|---|---|---|---|
 | 1 | 2026-12-03 | 4/10 (docs/reviews/2026-12-03_round1_codex.md) | 4/10 (self-applied skill, see 2026-12-03_round1_idea_evaluator.md) | no human mapping audit; extractor shares weights; R=0 on controls ("both" never chosen); G2 fails as pre-declared; 2 small models, 30 lineages |
+| 2 | 2026-12-03 | 4/10 (docs/reviews/2026-12-03_round2_codex.md) | pending | unaudited generation labels (extractor errors A119/A005 outside G_hi); R=0 on controls in all models; template breadth; narrow registry endpoint; small models |
