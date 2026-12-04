@@ -34,9 +34,19 @@ def reject_holm(p: np.ndarray, alpha: float) -> np.ndarray:
     return rej
 
 
-def simulate_fwer(procedure, k: int, alpha: float, draws: int, rng: np.random.Generator) -> float:
-    """Return the empirical FWER of a procedure under the independent global null."""
-    p = rng.random((draws, k))
+def _corr_z(draws: int, k: int, rho: float, rng: np.random.Generator) -> np.ndarray:
+    """k standard normals with equicorrelation rho (one-factor)."""
+    common = rng.standard_normal((draws, 1))
+    return np.sqrt(rho) * common + np.sqrt(1 - rho) * rng.standard_normal((draws, k))
+
+
+def simulate_fwer(procedure, k: int, alpha: float, draws: int, rng: np.random.Generator, rho: float = 0.0) -> float:
+    """Return the empirical FWER of a procedure under the global null (independent unless rho > 0)."""
+    if rho > 0:
+        from scipy import stats
+        p = 2 * stats.norm.sf(np.abs(_corr_z(draws, k, rho, rng)))
+    else:
+        p = rng.random((draws, k))
     return float(procedure(p, alpha).any(axis=1).mean())
 
 
@@ -52,7 +62,7 @@ CRITERION = {"kind": "rate", "upper": True, "nominal": 0.05, "tol": 0.02}   # FW
 def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random.Generator):
     """FWER under the global null over the k hypotheses that are actually tested (k = 1 is a single planned test)."""
     fn = {"unadjusted": reject_unadjusted, "holm": reject_holm, "bonferroni": reject_bonferroni}[proc]
-    rate = simulate_fwer(fn, int(latent["k"]), 0.05, draws, rng)
+    rate = simulate_fwer(fn, int(latent["k"]), 0.05, draws, rng, float(latent.get("rho", 0.0)))
     return rate, float(np.sqrt(rate * (1 - rate) / draws))
 
 
@@ -65,7 +75,8 @@ ALT_Z = 2.8
 def efficiency(proc: str, latent: dict, draws: int, rng: np.random.Generator):
     from scipy import stats
     k = int(latent["k"])
-    z = rng.standard_normal((draws, k))
+    rho = float(latent.get("rho", 0.0))
+    z = _corr_z(draws, k, rho, rng) if rho > 0 else rng.standard_normal((draws, k))
     z[:, 0] += ALT_Z
     p = 2 * stats.norm.sf(np.abs(z))
     fn = {"unadjusted": reject_unadjusted, "holm": reject_holm, "bonferroni": reject_bonferroni}[proc]
