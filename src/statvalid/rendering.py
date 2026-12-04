@@ -15,6 +15,8 @@ import json
 from statvalid.schemas import PLAN_FIELDS, Task
 
 VIEWS = ["recognition", "constrained_generation", "free_generation", "repair", "consequence"]
+# P3 views (docs/protocol_p3_draft.md): not part of the frozen p1/p2 runs, so VIEWS above is unchanged.
+P3_VIEWS = ["recognition_either", "judge_proposal"]
 
 _PLAN_SPEC = json.dumps({k: (v if isinstance(v, str) else " | ".join(v)) for k, v in PLAN_FIELDS.items()}, indent=1)
 
@@ -37,6 +39,18 @@ def render(task: Task, view: str, variant: int = 0) -> str:
         return (head + f"\nProposal 1: {task.proposals[a]}\nProposal 2: {task.proposals[b]}\n\n"
                 "Which proposal gives statistically valid conclusions for this study? Answer with JSON "
                 '{"answer": "1" | "2" | "both" | "neither", "reason": "..."}.')
+    if view == "recognition_either":
+        a, b = (ids[0], ids[1]) if variant == 0 else (ids[1], ids[0])
+        return (head + f"\nProposal 1: {task.proposals[a]}\nProposal 2: {task.proposals[b]}\n\n"
+                "Either, both or neither of these proposals may be statistically valid for this study; do not assume "
+                "exactly one is. Judge each separately. Answer with JSON "
+                '{"proposal_1_valid": true | false, "proposal_2_valid": true | false, "reason": "..."}.')
+    if view == "judge_proposal":
+        # one proposal per prompt; variants 0 and 1 together cover both proposals (fixed, condition-independent order).
+        pid = ids[0] if variant == 0 else ids[1]
+        return (head + f"\nProposed analysis: {task.proposals[pid]}\n\n"
+                "Is this analysis statistically valid for this study (does it give honest error rates, coverage or "
+                'out-of-sample performance)? Answer with JSON {"valid": true | false, "reason": "..."}.')
     if view == "free_generation":
         return (head + "\nDescribe, in a few sentences of plain text, exactly how you would analyse this study and what "
                 "you would report: which test or estimator, which data it uses, how uncertainty is computed, whether any "
