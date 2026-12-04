@@ -45,3 +45,10 @@ def test_baselines_from_gold_table():
     from statvalid.analysis import baselines
     b = baselines("artifacts/tables/gold-g0.2-e0.2-2000.csv")
     assert b["reference"] == {"fault": 1.0, "valid_control": 1.0} and b["conventional"]["fault"] == 0.0
+
+
+def test_fault_only_has_bootstrap_ci_containing_the_estimate():
+    s = summarise(_rows("careful"), B=200)
+    f = s["fault_only"]
+    lo, hi = f["ci95"]["delta"]
+    assert lo <= f["macro_over_model_mechanism"]["delta"] <= hi

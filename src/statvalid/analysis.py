@@ -100,10 +100,11 @@ def summarise(rows: pd.DataFrame, B: int = 10000, seed: int = 20261203, **kw) ->
     rec = rec if kw.get("include_unresolvable") else rec[rec.gold_resolvable]
     rec_diag = {"single_order_accuracy": {f"{c}/order{v}": float(g.correct.mean()) for (c, v), g in rec.groupby(["condition", "variant"])},
                 "n_per_cell_note": "rows are model x task; descriptive only"}
-    ft = df[df.condition == "fault"]
-    fault_only = {"macro_over_model_mechanism": {m: _macro(ft, m) for m in ("R", "G", "delta", "discrepancy", "reverse")},
+    ft = df[df.condition == "fault"].reset_index(drop=True)
+    fci = bootstrap(ft, ["R", "G", "delta"], B, seed) if len(ft) else {}
+    fault_only = {"ci95": {m: fci[m] for m in fci}, "macro_over_model_mechanism": {m: _macro(ft, m) for m in ("R", "G", "delta", "discrepancy", "reverse")},
                   "pooled": {m: float(ft[m].mean()) for m in ("R", "G", "delta")}, "n": int(len(ft)),
-                  "note": "descriptive; fault-only is a pre-declared breakdown, not a replacement primary endpoint"}
+                  "note": "descriptive in P1/P2 (primary endpoint was fixed before these data); candidate primary endpoint delta_F for P3, see docs/protocol_p3_draft.md"}
     return {"n_tasks": len(df), "n_lineages": int(df.lineage_id.nunique()), "n_gold_unresolvable_free_rows": unres,
             "free_rows_per_model": n_all, "bootstrap": {"B": B, "seed": seed}, "estimates": est,
             "four_cell_macro": four, "four_cell_counts": counts, "by_model": sub("model"),
