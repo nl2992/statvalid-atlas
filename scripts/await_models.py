@@ -46,11 +46,11 @@ while len(done) < len(a.tags) and time.time() - t0 < a.max_hours * 3600:
         slug = t.replace(":", "_").replace("/", "_")
         cfgp = f"configs/pilot/p2-{slug}.yaml"
         cap = yaml.safe_load((ROOT / cfgp).read_text(encoding="utf-8"))["budget"]["max_attempts"]
-        for i in range(3):      # resume after transport errors; every attempt counts toward the cap
+        for i in range(6):      # resume after transport errors; every attempt counts toward the cap
             if subprocess.run(["uv", "run", "python", "scripts/run_pilot.py", "--config", cfgp, "--max-calls", str(cap)], cwd=ROOT).returncode == 0:
                 done.add(t)
                 break
         else:
-            raise SystemExit(f"{t}: failed 3 times; stopping (see ledger)")
+            raise SystemExit(f"{t}: failed 6 times; stopping (see ledger)")
         continue
     time.sleep(120)
