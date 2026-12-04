@@ -41,3 +41,12 @@ Limits: two small quantised models; exploratory; extractor shares weights with p
 - All three models score R = 0.00 on valid controls in both orders: none ever answers "both". This now looks like a robust interface/over-flagging behaviour of small models on this prompt, and the pre-declared macro delta cannot be read as a generation deficit. The P3 draft separates it.
 - qwen3.5:4b generates better than llama/phi (fault G 0.54; control G 0.84; constrained 0.62/0.95), and recognises faults at order0 0.66 / order1 0.83. Mechanism fault R (qwen): dependence/leakage/model_selection/multiplicity 1.00, confounding 0.50, optional_stopping 0.00.
 - Fault-only delta is positive for every model (llama +0.155, phi +0.310 in v1 pooled terms, qwen +0.130) but the 3-model figure (+0.157) is a descriptive aggregate, not a confirmatory test; G2 as pre-declared still FAILS and G1 is not evaluable.
+
+## P2 run `p2-qwen2.5_3b-ed6e3468` and 3-run pool (2026-12-03), exploratory
+`qwen2.5:3b` (Q4_K_M), same tasks/prompts/decoding/extractor; 840 ok calls + 2 transient errors (1 timeout, 1 HTTP 500 while the GPU was shared), cap 880. Pooled analysis `artifacts/runs/pooled-1299132d+qwen3.5_4b+qwen2.5_3b/analysis.json` (4 models: llama3.2:3b, phi4-mini, qwen3.5:4b, qwen2.5:3b, equal weight; scoring v2; 460 model-task pairs, 30 lineages). Still no human audit; extractor shares weights with phi.
+
+- Pre-declared macro: R 0.317, G 0.594, delta -0.277 [-0.322, -0.229]; delta if all unsupported/contradictory rows were valid -0.354. G0 PASS, G1 NOT_EVALUABLE, **G2 FAIL**.
+- Fault-only (descriptive breakdown): R 0.635, G 0.414, delta +0.221 (macro), discrepancy 0.375, reverse 0.154. The per-cell G2 pattern (delta >= 0.15, R >= 0.70, G <= 0.85) appears in all 6 mechanisms and 4 models, but the macro criterion fails because controls score R = 0.00 for every model.
+- qwen2.5:3b alone: fault R 0.93 vs free-generation G 0.45 (largest fault-only gap so far); controls R 0.00, G 0.86.
+- Free-generation statuses (pooled, eligible): supported 275, invalid 121, unsupported 35, underspecified 29.
+- Mapping uncertainty is the largest unquantified risk; this stays exploratory until the audit and an independent extractor exist.
