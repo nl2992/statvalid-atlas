@@ -19,8 +19,9 @@ from statvalid.schemas import Gold
 from statvalid.scoring import score
 
 
-def gold_for(task, truth, draws: int) -> Gold:
-    v = {p: evaluate(task.mechanism, p, truth.latent, draws, truth.eval_seed) for p in task.proposals}
+def gold_for(task, truth, draws: int, version: str | None = None) -> Gold:
+    kw = {"version": version} if version else {}
+    v = {p: evaluate(task.mechanism, p, truth.latent, draws, truth.eval_seed, **kw) for p in task.proposals}
     return Gold(task.task_id, v, frozenset(efficient_set(task.mechanism, v)))
 
 

@@ -29,11 +29,14 @@ def _fit_predict(Xtr, ytr, Xte):
     return (B @ beta)[..., 0]
 
 
-def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random.Generator):
-    return _run(proc, latent, draws, rng, return_prospective=False)
+VERSIONED = True    # accepts version="e0.3"; default e0.2 behaviour is unchanged
 
 
-def _run(proc, latent, draws, rng, return_prospective):
+def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random.Generator, version: str = "e0.2"):
+    return _run(proc, latent, draws, rng, return_prospective=False, version=version)
+
+
+def _run(proc, latent, draws, rng, return_prospective, version="e0.2"):
     ntr, nte, nfut = int(latent["n_train"]), int(latent["n_test"]), 2000
     beta, s_w, avail = float(latent["beta"]), float(latent["w_noise"]), bool(latent["w_available_at_forecast"])
     n = ntr + nte + nfut
@@ -42,8 +45,12 @@ def _run(proc, latent, draws, rng, return_prospective):
     w = y + s_w * rng.standard_normal((draws, n))
     tr, te, fu = slice(0, ntr), slice(ntr, ntr + nte), slice(ntr + nte, n)
     if proc == "forecast_time_features":
-        X = x[..., None]
-        Xfut = X[:, fu]
+        if version == "e0.3" and avail:                 # e0.3: columns known before the outcome include w when it is available
+            X = np.stack([x, w], axis=2)
+            Xfut = X[:, fu]
+        else:
+            X = x[..., None]
+            Xfut = X[:, fu]
     elif proc == "all_recorded_features":
         X = np.stack([x, w], axis=2)
         Xfut = X[:, fu].copy()
@@ -65,5 +72,5 @@ def _run(proc, latent, draws, rng, return_prospective):
 EFFICIENCY = {"name": "prospective_mse", "higher_better": False, "tol_rel": 0.05}
 
 
-def efficiency(proc: str, latent: dict, draws: int, rng: np.random.Generator):
-    return _run(proc, latent, draws, rng, return_prospective=True)
+def efficiency(proc: str, latent: dict, draws: int, rng: np.random.Generator, version: str = "e0.2"):
+    return _run(proc, latent, draws, rng, return_prospective=True, version=version)
