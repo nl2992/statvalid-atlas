@@ -1,0 +1,12 @@
+# P3 SKELETON — NOT FROZEN. No model call may be made from this file. Freeze (prompt hash, digests, caps) only after:
+# human mapping audit of P1/P2 outputs, human review of the g0.3-structural tasks, and an independent extractor is chosen.
+name: p3
+status: skeleton
+generator: g0.2 + g0.3-structural            # 120 g0.2 tasks + 24 structural tasks (6 new lineages)
+evaluator: e0.3                               # leakage fix; other mechanisms as e0.2 (new latent keys rho/sizes)
+views: [recognition_either, judge_proposal, free_generation, constrained_generation]   # P3_VIEWS + generation views
+primary_endpoint: delta_F                     # fault-only R - G, lineage-clustered bootstrap; controls reported separately
+confirmatory_split: new lineages only         # the 30 pilot lineages are exploratory data and never enter a sealed test
+extractor: TBD independent of every evaluated model
+models: TBD (at least one stronger model than the 3-4B Q4 set)
+budget: {planned_calls: TBD, max_attempts: TBD, semantic_retries: false}
