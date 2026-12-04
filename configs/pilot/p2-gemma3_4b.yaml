@@ -1,0 +1,51 @@
+name: p2-gemma3_4b
+note: Additional local models; identical protocol to p1 (frozen before any p2 call).
+  Exploratory only.
+generator: g0.2
+evaluator: e0.2
+split:
+  use: all
+tasks: 120
+calls_per_task_model: 7
+prompt_sha256: 00f93587dd88b84b64e3dca87216ea48c269e47e60bc879cfb6502e1958406a1
+extractor:
+  tag: phi4-mini:latest
+  digest: 78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753
+  prompt: x0.2
+  shared_backbone_with_evaluated_model: phi4-mini:latest
+  independence_note: the blinded human mapping audit and the sensitivity bounds are
+    essential; revisit if a third-family extractor is installed
+decoding:
+  temperature: 0.0
+  seed: 0
+  max_tokens: 512
+  num_ctx: 4096
+gold_draws: 2000
+gates:
+  file: src/statvalid/gates.py
+  thresholds:
+    resolvable_per_mechanism: 0.9
+    procedure_agreement: 0.95
+    max_gap_sensitivity: 0.05
+    delta: 0.15
+    min_recognition: 0.7
+    max_generation: 0.85
+    mechanisms: 3
+    models: 2
+analysis:
+  script: scripts/analyse_pilot.py
+  bootstrap_B: 10000
+  bootstrap_seed: 20261203
+  unit: lineage
+  primary: macro over model x mechanism x condition
+unit_notes: R = recognition correct in both orders; G = free_generation mapping_status
+  == specified_supported; unresolvable gold excluded from primary, counted
+models:
+- tag: gemma3:4b
+  digest: 68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7
+  quantization: Q4_K_M
+budget:
+  planned_calls: 840
+  max_attempts: 880
+  semantic_retries: false
+  retry_policy: predeclared transport errors only; failed attempts stay in the ledger
