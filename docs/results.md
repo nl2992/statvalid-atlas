@@ -60,3 +60,14 @@ Pooled over llama3.2:3b, phi4-mini, qwen3.5:4b, qwen2.5:3b, gemma3:4b (575 tasks
 All five P2/P1 model runs are in (llama3.2:3b, phi4-mini, qwen3.5:4b, qwen2.5:3b, gemma3:4b, SmolLM3-3B GGUF Q4_K_M; the last is a 4-bit GGUF build, not full precision). Pool: 690 tasks, 30 lineages, macro R 0.315, G 0.580, delta −0.265 [−0.304, −0.220], discrepancy 0.186, reverse 0.451. Fault-only (descriptive): R 0.631, G 0.378, delta +0.252 (n = 348). SmolLM3 alone: R 0.313, G 0.513, P(G=0 | R=1) 0.58. G2 pattern (fault cell with R=1 and G=0 meeting the pre-declared pattern) appears in 17 of 36 model×mechanism fault cells, across 6 mechanisms and 6 models, but the macro delta is negative because controls score R=0 (models never answer "both"), so G2 FAILS as pre-declared. G0 PASS; G1 NOT_EVALUABLE (no human audit). Still exploratory.
 
 Fault-only (descriptive, lineage-clustered bootstrap, six-model pool): delta_F = +0.252, 95% CI [+0.199, +0.308]; R 0.631 [0.600, 0.661]; G 0.378 [0.330, 0.424]. This is a post-hoc breakdown, not the frozen primary endpoint; it is the candidate primary endpoint for P3.
+
+## P3 (frozen 2026-12-05): phi4-mini, first model finished (provisional, unaudited, one model)
+
+Run `p3-phi4-mini_latest-b24680e4` (480 calls, cap 520, 60 tasks, 0 gold-unresolvable, extractor llama3.2:3b). Descriptive only: one model, mapping
+unaudited (G1 not evaluable), no confirmatory claim.
+- delta_F (24 fault tasks): R = 0.25, G = 0.125, delta_F = +0.125 (lineage-clustered 95% CI of delta [0.04, 0.21]); G2 fails (R far below 0.70).
+- Recognition on faults is near chance: recognition_either 0.33, judge_proposal 0.52 (controls 0.46 and 0.58).
+- Own-plan judgment: of its 16 evaluable invalid plans it flagged none (flag rate 0.00); it accepted all 36 valid ones (accept rate 1.00).
+  The model approves nearly anything, which is the same pattern as its recognition behaviour, not evidence of self-knowledge.
+- Control efficiency: free_generation valid on 92% of controls; valid but not efficient on 8% (3 of 36).
+Mapping statuses (free_generation, 60 rows): specified_supported 36, specified_invalid 16, underspecified 4, unsupported 3, contradictory 1.
