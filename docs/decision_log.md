@@ -141,3 +141,15 @@ Reported: flag_rate_invalid (own invalid plans judged invalid), accept_rate_vali
 It is descriptive and inherits the mapping uncertainty of G. 1 extra call per task x model (8 per task); the draft config now
 plans 48 x 8 x 6 = 2304, cap 2344. Only the template is hashed (the prompt embeds the model's own text).
 Still open from round 4: efficiency-trade-off controls, counterexample tasks, public-fact baseline, baselines loader, breadth.
+
+### 2026-12-04: public-fact baseline and cue-matched controls (round-4 follow-up)
+
+`scripts/p3_baselines.py` (e0.3, 2000 draws, artifacts/tables/p3-baselines.json): a four-phrase keyword rule that reads only
+the scenario text picks a valid procedure on 100% of the 48 original P3 tasks, as does always-reference. So validity of the
+mapped choice alone cannot show anything on these templates; a model matching the cue would score perfectly. Added 6
+cue-matched collider controls (`generate_counter`, lineages collider-cue-*): the phrase "recorded after the outcome was
+measured" appears but the covariate is a fixed attribute, so adjusting is valid AND more efficient (evaluator latent
+`unaffected_late`; adjust_pre_exposure drops any late-recorded covariate). On these, the reference and the keyword rule are valid but
+inefficient (efficient rate 0.80 over all 30 controls; the six counter tasks are the 0.20). P3 draft now has 54 tasks,
+8 calls, planned 2592, cap 2632. Remaining gap: no cue-matched counterexamples for multiplicity, dependence or preprocessing;
+those need new registry procedures (e.g. intersection-union testing) and are not built.

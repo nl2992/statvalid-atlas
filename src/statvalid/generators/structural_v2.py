@@ -48,6 +48,32 @@ def _pre_text(dom, cond, s):
             f"them, train on {s['n_train']} rows, and report error on the other {s['n_test']} rows."), (v[0], v[1])
 
 
+def _cue_text(dom, s):
+    _, v, what = dom
+    return (f"A study of {s['n']} people estimates {what}. Each person's {v[0]} was set by random assignment. The data "
+            f"table also has a column for the {v[2]}, recorded after the outcome was measured, on the follow-up form; it is "
+            f"a fixed attribute of each person that nothing in the study could change."), (v[0], v[1], v[2])
+
+
+def generate_counter() -> list[tuple[Task, Truth]]:
+    """Cue-matched controls: the phrase 'recorded after the outcome was measured' appears but the covariate is a fixed
+    attribute, so adjusting for it is valid and more precise. A keyword rule that drops late-recorded covariates stays
+    valid but is inefficient here."""
+    out = []
+    for dom in COL_DOMAINS:
+        for r, s in enumerate(COL_SIZES):
+            fid = f"collider-cue-{dom[0]}-valid_control-{r}"
+            tid = _opaque(V2_VERSION, fid)
+            text, variables = _cue_text(dom, s)
+            task = Task(task_id=tid, mechanism="collider", scenario=text, variables=tuple(variables), proposals=procedures("collider"))
+            truth = Truth(task_id=tid, family_id=fid, condition="valid_control",
+                          latent={**s, "post_exposure": False, "unaffected_late": True}, naive_procedure=NAIVE["collider"],
+                          eval_seed=int(_opaque("eval", fid), 16) % 2**31,
+                          lineage_id=f"collider-cue-{dom[0]}", pair_id=f"collider-cue-{dom[0]}-{r}")
+            out.append((task, truth))
+    return out
+
+
 def generate_v2() -> list[tuple[Task, Truth]]:
     out = []
     for mech, kind, doms, sizes_ in (("collider", "col", COL_DOMAINS, COL_SIZES), ("preprocessing", "pre", PRE_DOMAINS, PRE_SIZES)):

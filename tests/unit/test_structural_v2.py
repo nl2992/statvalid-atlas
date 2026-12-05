@@ -24,3 +24,15 @@ def test_v1_untouched():
     assert G02 == ["multiplicity", "optional_stopping", "dependence", "leakage", "model_selection", "confounding"]
     assert len(generate_all()) == 6 * 20
     assert V2_VERSION == "g0.3-v2" and {"collider", "preprocessing"} <= set(MECHANISMS)
+
+
+def test_cue_matched_controls_have_a_real_efficiency_tradeoff():
+    from statvalid.generators.structural_v2 import generate_counter
+    from statvalid.runner import gold_for
+    pairs = generate_counter()
+    assert len(pairs) == 6
+    for t, tr in pairs:
+        assert "recorded after the outcome was measured" in t.scenario
+        g = gold_for(t, tr, 3000, "e0.3")
+        if g.resolvable:
+            assert g.valid == {"adjust_all_measured", "adjust_pre_exposure"} and g.efficient == {"adjust_all_measured"}

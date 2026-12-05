@@ -26,6 +26,7 @@ def _gen(latent, draws, rng):
     n, t = int(latent["n"]), float(latent["tau"])
     a, b, post = float(latent["a"]), float(latent["b"]), bool(latent["post_exposure"])
     x = rng.standard_normal((draws, n))
+    late_ok = bool(latent.get("unaffected_late", False))     # recorded late but a fixed attribute: a valid, efficient covariate
     if post:
         y = t * x + rng.standard_normal((draws, n))
         c = a * x + b * y + rng.standard_normal((draws, n))
@@ -33,13 +34,14 @@ def _gen(latent, draws, rng):
         y0 = rng.standard_normal((draws, n))
         y = t * x + 0.8 * y0 + rng.standard_normal((draws, n))
         c = y0 + 0.5 * rng.standard_normal((draws, n))
-    return x, y, c, t, bool(latent["post_exposure"])
+    return x, y, c, t, (bool(latent["post_exposure"]), late_ok)
 
 
-def _design(proc, x, c, post):
-    if proc == "adjust_all_measured" or (proc == "adjust_pre_exposure" and not post):
+def _design(proc, x, c, flags):
+    post, late_ok = flags
+    if proc == "adjust_all_measured" or (proc == "adjust_pre_exposure" and not post and not late_ok):
         return np.stack([x, c], axis=2)
-    if proc == "adjust_pre_exposure":
+    if proc == "adjust_pre_exposure":      # drops the covariate recorded after the outcome, whatever it actually is
         return x[..., None]
     raise KeyError(proc)
 
