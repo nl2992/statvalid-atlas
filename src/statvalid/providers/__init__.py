@@ -55,6 +55,9 @@ class MockProvider(Provider):
                     "cluster-robust interval on cluster means; use only predictors available at prediction time; pick "
                     f"the model on a separate validation set and report on an untouched test set; {adj}; use only covariates "
                     "recorded before the exposure; screen within the training rows.")
+        if "<<<" in prompt and "Proposed analysis:" in prompt and "Map the plan" not in prompt:                       # own-plan judgment: judge by the plan's own text
+            return json.dumps({"valid": not _is_naive_text(prompt.split("<<<")[1].split(">>>")[0]) if self.policy == "careful" else True,
+                               "reason": "mock"})
         if "Judge each separately" in prompt or "Proposed analysis:" in prompt:     # P3 judgment views
             return json.dumps(self._judge(prompt))
         if "Proposal 1:" in prompt:

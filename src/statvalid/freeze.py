@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 
 from statvalid.generators.families import generate_all
-from statvalid.rendering import VIEWS, render, render_extraction
+from statvalid.rendering import VIEWS, render, render_extraction, render_own_plan
 
 
 def prompt_hash() -> str:
@@ -23,7 +23,7 @@ def run_id(name: str, config_bytes: bytes) -> str:
     return f"{name}-{hashlib.sha256(config_bytes).hexdigest()[:8]}"
 
 
-P3_VIEWS_RUN = ["recognition_either", "judge_proposal", "free_generation", "constrained_generation"]
+P3_VIEWS_RUN = ["recognition_either", "judge_proposal", "free_generation", "constrained_generation", "judge_own_plan"]
 
 
 def p3_tasks():
@@ -34,8 +34,9 @@ def p3_tasks():
 
 
 def p3_calls_per_task() -> int:
-    """recognition_either x2 orders, judge_proposal x2 proposals, free_generation 1 + 1 extraction, constrained 1."""
-    return 2 + 2 + 2 + 1
+    """recognition_either x2 orders, judge_proposal x2 proposals, free_generation 1 + 1 extraction, constrained 1,
+    judge_own_plan 1 (its prompt embeds the model's own plan, so only the template is hashed)."""
+    return 2 + 2 + 2 + 1 + 1
 
 
 def p3_prompt_hash() -> str:
@@ -43,7 +44,8 @@ def p3_prompt_hash() -> str:
     from statvalid.rendering import P3_VIEWS  # noqa: F401  (rendering supports them)
     h = hashlib.sha256()
     for t, _ in p3_tasks():
-        for v in P3_VIEWS_RUN:
+        h.update(render_own_plan(t, "<plan>").encode())
+        for v in [x for x in P3_VIEWS_RUN if x != "judge_own_plan"]:
             for var in ((0, 1) if v in ("recognition_either", "judge_proposal") else (0,)):
                 h.update(render(t, v, var, "v2").encode())
         h.update(render_extraction(t, "<plan>", "v2").encode())

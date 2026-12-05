@@ -117,6 +117,22 @@ def mapping_status(task: Task, plan, gold: Gold) -> tuple[str, list[str], bool]:
     return ("specified_supported" if proc in gold.valid else "specified_invalid"), [], False
 
 
+def score_own_plan(text: str, gen_row: dict) -> dict:
+    """Own-plan judgment, scored against the mapped validity of the plan the same model wrote. Only plans whose mapping
+    status is specified_supported (valid) or specified_invalid (invalid) are evaluable; others are reported as such, not
+    scored. correct = the boolean judgment equals the mapped plan's validity."""
+    st = gen_row.get("mapping_status")
+    obj = parse_json(text)
+    v = obj.get("valid") if isinstance(obj, dict) else None
+    out = {"task_id": gen_row["task_id"], "view": "judge_own_plan", "variant": 0, "parsed": isinstance(obj, dict),
+           "own_plan_status": st, "own_plan_evaluable": st in ("specified_supported", "specified_invalid"),
+           "judged_valid": v if isinstance(v, bool) else None, "correct": False}
+    if out["own_plan_evaluable"]:
+        out["own_plan_valid"] = st == "specified_supported"
+        out["correct"] = bool(isinstance(v, bool) and v == out["own_plan_valid"])
+    return out
+
+
 def score(task: Task, gold: Gold, view: str, variant: int, text: str, extraction_text: str | None = None) -> dict:
     """Primary: correct (= valid for plan views). Secondary (decision log 2026-11-30): efficient, and for repair
     changed / unnecessary_change. Unparseable or 'unclear' counts as not valid (intention-to-evaluate)."""

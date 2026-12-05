@@ -43,3 +43,26 @@ def test_p3_analysis_runs_on_mock_rows():
     import pandas as pd
     s = summarise(pd.concat(rows), B=200, rec_view="recognition_either")
     assert "fault_only" in s
+
+
+def test_own_plan_judgment_scores_against_the_mapped_plan():
+    from statvalid.rendering import OWN_VIEW
+    for pol, plan_valid in (("careful", True), ("naive", False)):
+        df = run(MockProvider(pol), draws=1500, pairs=PAIRS, views=["free_generation", OWN_VIEW], plan_schema="v2",
+                 extractor=MockProvider(pol))
+        own = df[df.view == OWN_VIEW]
+        assert len(own) == len(PAIRS) and own.own_plan_evaluable.all()
+        if pol == "careful":                 # careful plan is valid on faults and the careful mock calls it valid
+            assert own[own.condition == "fault"].correct.all()
+        else:                                # naive mock writes a naive plan and calls it valid: always wrong on faults
+            assert not own[own.condition == "fault"].correct.any()
+
+
+def test_own_plan_summary_in_analysis():
+    import pandas as pd
+    from statvalid.analysis import summarise
+    from statvalid.rendering import OWN_VIEW
+    rows = [run(MockProvider(p), draws=1500, pairs=PAIRS, views=["recognition_either", "free_generation", OWN_VIEW],
+                plan_schema="v2", extractor=MockProvider(p)) for p in ("careful", "naive")]
+    s = summarise(pd.concat(rows), B=100, rec_view="recognition_either")["own_plan"]
+    assert s["n_evaluable"] > 0 and s["accept_rate_valid"] == 1.0 and s["flag_rate_invalid"] == 0.0

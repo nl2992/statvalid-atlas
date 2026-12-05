@@ -131,3 +131,13 @@ consistency: `only_before_exposure` plus adjusting for the late covariate is sco
 Open (design work, not done): own-plan judgment view; controls with a real efficiency trade-off; counterexample tasks where
 "exclude late covariates" / "screen within training" are not sufficient; public-fact-rule baseline on the v2 tasks;
 baselines loader still reads g0.2 gold; only 12 lineages in the 48 tasks, so conclusions are limited to these templates.
+
+### 2026-12-04: own-plan judgment view (`judge_own_plan`)
+
+Closes the round-4 "own-plan control missing" finding. After a model's free_generation plan, the same model is asked
+whether that plan is statistically valid (strict boolean). It is scored against the mapped validity of that same plan
+(specified_supported = valid, specified_invalid = invalid); other mapping statuses are not evaluable and are reported, not scored.
+Reported: flag_rate_invalid (own invalid plans judged invalid), accept_rate_valid, accuracy, with counts (`own_plan_summary`).
+It is descriptive and inherits the mapping uncertainty of G. 1 extra call per task x model (8 per task); the draft config now
+plans 48 x 8 x 6 = 2304, cap 2344. Only the template is hashed (the prompt embeds the model's own text).
+Still open from round 4: efficiency-trade-off controls, counterexample tasks, public-fact baseline, baselines loader, breadth.

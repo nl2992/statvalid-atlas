@@ -14,9 +14,9 @@ import pandas as pd
 from statvalid.generators.families import generate, generate_all
 from statvalid.procedures.registry import efficient_set, evaluate
 from statvalid.providers import Provider, cache_key
-from statvalid.rendering import EXTRACTION_PROMPT_VERSION, VIEWS, render, render_extraction
+from statvalid.rendering import EXTRACTION_PROMPT_VERSION, OWN_VIEW, VIEWS, render, render_extraction, render_own_plan
 from statvalid.schemas import Gold
-from statvalid.scoring import score
+from statvalid.scoring import score, score_own_plan
 
 
 def gold_for(task, truth, draws: int, version: str | None = None) -> Gold:
@@ -84,7 +84,10 @@ def run(provider: Provider, draws: int = 2000, mechanisms=None, cache_path: Path
 
     for task, truth in pairs:
         gold = gold_for(task, truth, draws, evaluator_version)
+        gen_text = gen_row = None
         for view in views:
+            if view == OWN_VIEW:
+                continue                       # handled after free_generation, whose text it needs
             for variant in ((0, 1) if view in TWO_VARIANT_VIEWS else (0,)):
                 text = call(provider, render(task, view, variant, plan_schema))
                 ext = call(extractor, render_extraction(task, text, plan_schema)) if view == "free_generation" else None
@@ -94,4 +97,13 @@ def run(provider: Provider, draws: int = 2000, mechanisms=None, cache_path: Path
                              "model": provider.model_id, "extractor": extractor.model_id if ext is not None else None,
                              "extraction_prompt": EXTRACTION_PROMPT_VERSION if ext is not None else None,
                              "gold_resolvable": gold.resolvable})
+                if view == "free_generation":
+                    gen_text, gen_row = text, r
+        if OWN_VIEW in views:
+            assert gen_row is not None, "judge_own_plan needs free_generation in the same run"
+            otext = call(provider, render_own_plan(task, gen_text))
+            rows.append({**score_own_plan(otext, gen_row), "mechanism": task.mechanism, "condition": truth.condition,
+                         "family_id": truth.family_id, "lineage_id": truth.lineage_id, "pair_id": truth.pair_id,
+                         "model": provider.model_id, "extractor": None, "extraction_prompt": None,
+                         "gold_resolvable": gold.resolvable})
     return pd.DataFrame(rows)

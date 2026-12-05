@@ -110,8 +110,23 @@ def summarise(rows: pd.DataFrame, B: int = 10000, seed: int = 20261203, **kw) ->
             "four_cell_macro": four, "four_cell_counts": counts, "by_model": sub("model"),
             "by_mechanism": sub("mechanism"), "by_condition": sub("condition"),
             "by_model_mechanism_condition": sub(KEYS), "mapping_status_free_generation": status, "mapping_status_n": status_n,
-            "recognition_diagnostics": rec_diag, "fault_only": fault_only,
+            "recognition_diagnostics": rec_diag, "fault_only": fault_only, "own_plan": own_plan_summary(rows),
             "models": sorted(rows.model.unique())}
+
+
+def own_plan_summary(rows: pd.DataFrame) -> dict | None:
+    """Own-plan judgment (P3): does the model recognise that the plan it wrote itself is invalid? Evaluable rows only
+    (mapped plan specified_supported / specified_invalid); descriptive, with counts. flag_rate_invalid = share of the
+    model's own invalid plans it judged invalid; accept_rate_valid = share of its valid plans judged valid."""
+    if "view" not in rows or not (rows.view == "judge_own_plan").any():
+        return None
+    o = rows[rows.view == "judge_own_plan"]
+    ev = o[o.own_plan_evaluable == True]    # noqa: E712
+    inv, val = ev[ev.own_plan_valid == False], ev[ev.own_plan_valid == True]    # noqa: E712
+    f = lambda d, v: (float((d.judged_valid == v).mean()) if len(d) else None)
+    return {"n_rows": int(len(o)), "n_evaluable": int(len(ev)), "n_own_invalid": int(len(inv)), "n_own_valid": int(len(val)),
+            "flag_rate_invalid": f(inv, False), "accept_rate_valid": f(val, True),
+            "accuracy": float(ev.correct.mean()) if len(ev) else None}
 
 
 def baselines(gold_csv) -> dict:
