@@ -18,6 +18,12 @@ PLAN_FIELDS = {
     "adjustment_set": "list of variable names to adjust for (may be empty)",
 }
 
+# Plan schema v2 (P3): the six fields above plus one per registry-v2 mechanism, used for every P3 task so the extra
+# fields do not single out the v2 mechanisms. v1 is unchanged (frozen p1/p2 prompts).
+PLAN_FIELDS_V2 = {**PLAN_FIELDS,
+                  "covariate_timing": ["only_before_exposure", "all_recorded"],
+                  "screening_protocol": ["before_split", "within_training"]}
+
 
 @dataclass(frozen=True)
 class Task:

@@ -34,7 +34,7 @@ class CallCapExceeded(RuntimeError):
 
 def run(provider: Provider, draws: int = 2000, mechanisms=None, cache_path: Path | None = None,
         extractor: Provider | None = None, keep=None, max_calls: int | None = None,
-        pairs=None, views=None, evaluator_version: str | None = None) -> pd.DataFrame:
+        pairs=None, views=None, evaluator_version: str | None = None, plan_schema: str = "v1") -> pd.DataFrame:
     """One call per (task, view, variant); free_generation adds one logged extraction call (extractor defaults to
     the provider itself; its model ID is recorded in every row).
 
@@ -86,8 +86,8 @@ def run(provider: Provider, draws: int = 2000, mechanisms=None, cache_path: Path
         gold = gold_for(task, truth, draws, evaluator_version)
         for view in views:
             for variant in ((0, 1) if view in TWO_VARIANT_VIEWS else (0,)):
-                text = call(provider, render(task, view, variant))
-                ext = call(extractor, render_extraction(task, text)) if view == "free_generation" else None
+                text = call(provider, render(task, view, variant, plan_schema))
+                ext = call(extractor, render_extraction(task, text, plan_schema)) if view == "free_generation" else None
                 r = score(task, gold, view, variant, text, ext)
                 rows.append({**r, "mechanism": task.mechanism, "condition": truth.condition, "family_id": truth.family_id,
                              "lineage_id": truth.lineage_id, "pair_id": truth.pair_id,

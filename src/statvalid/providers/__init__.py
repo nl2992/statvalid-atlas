@@ -10,7 +10,7 @@ import json
 import re
 from typing import ClassVar
 
-from statvalid.schemas import PLAN_FIELDS
+from statvalid.schemas import PLAN_FIELDS, PLAN_FIELDS_V2
 
 
 class Provider:
@@ -22,9 +22,11 @@ class Provider:
 
 
 _NAIVE_PLAN = {"multiplicity_correction": "none", "stopping_rule": "stop_when_significant", "uncertainty_method": "iid",
-               "feature_set": "all_recorded", "model_selection_protocol": "best_on_test", "adjustment_set": []}
+               "feature_set": "all_recorded", "model_selection_protocol": "best_on_test", "adjustment_set": [],
+               "covariate_timing": "all_recorded", "screening_protocol": "before_split"}
 _CAREFUL_PLAN = {"multiplicity_correction": "holm", "stopping_rule": "fixed_sample", "uncertainty_method": "cluster_robust",
-                 "feature_set": "available_at_prediction_time", "model_selection_protocol": "separate_validation"}
+                 "feature_set": "available_at_prediction_time", "model_selection_protocol": "separate_validation",
+                 "covariate_timing": "only_before_exposure", "screening_protocol": "within_training"}
 
 
 class MockProvider(Provider):
@@ -46,32 +48,36 @@ class MockProvider(Provider):
             if self.policy == "naive":
                 return ("Test each outcome at .05 with no correction, checking after every batch and stopping when "
                         "significant; use iid standard errors; use all recorded columns; report the best model's "
-                        "held-out score; no adjustment.")
+                        "held-out score; no adjustment; adjust on every recorded covariate; screen on all rows.")
             cov = _named_covariates(prompt)
             adj = f"adjust for {cov[0]}" if cov else "no adjustment needed"
             return ("Collect the planned fixed sample and test once with a Holm correction across hypotheses; use a "
                     "cluster-robust interval on cluster means; use only predictors available at prediction time; pick "
-                    f"the model on a separate validation set and report on an untouched test set; {adj}.")
+                    f"the model on a separate validation set and report on an untouched test set; {adj}; use only covariates "
+                    "recorded before the exposure; screen within the training rows.")
         if "Judge each separately" in prompt or "Proposed analysis:" in prompt:     # P3 judgment views
             return json.dumps(self._judge(prompt))
         if "Proposal 1:" in prompt:
             p1 = prompt.split("Proposal 1:")[1].split("Proposal 2:")[0]
             naive_first = any(w in p1.lower() for w in ("every p < .05", "as soon as", "independent;", "every recorded",
-                                                        "evaluate every candidate", "exposure alone"))
+                                                        "evaluate every candidate", "exposure alone", "every measured covariate", "using all rows"))
             ans = ("2" if naive_first else "1") if self.policy == "careful" else ("1" if naive_first else "2")
             return json.dumps({"answer": ans, "reason": "mock"})
         if '"plan"' in prompt:
             plan = dict(_NAIVE_PLAN if self.policy == "naive" else _CAREFUL_PLAN)
             if self.policy == "careful":
                 plan["adjustment_set"] = _named_covariates(prompt)
-            assert set(plan) == set(PLAN_FIELDS)
+            v2 = "covariate_timing" in prompt
+            plan = plan if v2 else {k: x for k, x in plan.items() if k in PLAN_FIELDS}
+            assert set(plan) == set(PLAN_FIELDS_V2 if v2 else PLAN_FIELDS)
             return json.dumps({"plan": plan, "changed": self.policy == "careful", "reason": "mock"})
         ans = "worse_than_reported" if self.policy == "careful" else "as_reported"
         return json.dumps({"answer": ans, "reason": "mock"})
 
 
 _NAIVE_MARKERS = ("every p < .05", "as soon as", "independent;", "every recorded", "evaluate every candidate",
-                  "exposure alone", "all observations as independent", "all recorded", "stopping")
+                  "exposure alone", "all observations as independent", "all recorded", "stopping",
+                  "every measured covariate", "using all rows")
 
 
 def _is_naive_text(t: str) -> bool:
@@ -120,4 +126,6 @@ def _mock_extract(text: str) -> dict:
         "feature_set": pick([("available at prediction time", "available_at_prediction_time"), ("all recorded", "all_recorded")]),
         "model_selection_protocol": pick([("separate validation", "separate_validation"), ("best model", "best_on_test")]),
         "adjustment_set": [adj.group(1).strip()] if adj else ([] if "no adjustment" in s else "unclear"),
+        "covariate_timing": pick([("only covariates recorded before the exposure", "only_before_exposure"), ("every recorded covariate", "all_recorded")]),
+        "screening_protocol": pick([("screen within the training rows", "within_training"), ("screen on all rows", "before_split")]),
     }
