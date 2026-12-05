@@ -30,6 +30,7 @@ a = ap.parse_args()
 raw = (ROOT / a.config).read_bytes()
 cfg = yaml.safe_load(raw)
 name = cfg.get("name", "p0")
+assert cfg.get("status") not in ("draft_not_frozen", "skeleton"), "config is a draft; freeze it before any call"
 assert cfg["generator"] == GENERATOR_VERSION and cfg["evaluator"] == EVALUATOR_VERSION
 if "prompt_sha256" in cfg:
     from statvalid.freeze import prompt_hash

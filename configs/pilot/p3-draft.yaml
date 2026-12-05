@@ -1,0 +1,42 @@
+name: p3-draft
+status: draft_not_frozen
+note: No model call may be made from this file. Fields marked TBD block the freeze.
+generator: g0.3-structural + g0.3-v2
+evaluator: e0.3
+plan_schema: v2
+tasks: 48
+task_digest: 6a005fd6632946f0862f23197b485b6cb296c2633d866fa9e9e4849de4852dbc
+views:
+- recognition_either
+- judge_proposal
+- free_generation
+- constrained_generation
+calls_per_task_model: 7
+prompt_sha256: 65ff8c109e84eb0117edbbbf10d74da1ec6c0730a5361f484543404e6c2b2b2c
+primary_endpoint: delta_F (fault-only R - G, lineage-clustered, mechanism-stratified
+  paired bootstrap)
+recognition_R: 'recognition_either: both proposals judged correctly in both orders;
+  judge_proposal reported as a robustness view'
+confirmatory_split: all 48 tasks are new lineages; the 30 g0.2 lineages stay exploratory
+decoding:
+  temperature: 0.0
+  seed: 0
+  max_tokens: 512
+  num_ctx: 4096
+gold_draws: 2000
+analysis:
+  script: scripts/analyse_pilot.py
+  bootstrap_B: 10000
+  bootstrap_seed: 20261203
+  unit: lineage
+extractor: 'TBD: independent of every evaluated model; human audit required'
+models: 'TBD: local six plus at least one stronger model'
+human_review:
+  tasks_reviewed: false
+  mapping_audit_adjudicated: false
+budget:
+  planned_calls: 2016
+  max_attempts: 2056
+  semantic_retries: false
+  basis: 48 tasks x 7 calls x 6 models (placeholder count); cap = planned + 40
+  retry_policy: predeclared transport errors only; failed attempts stay in the ledger

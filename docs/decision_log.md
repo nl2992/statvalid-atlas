@@ -111,3 +111,12 @@ original mechanisms, their proposal blocks and every frozen p1/p2 prompt hash ar
   A P3 run should use v2 for every task, so the two extra fields do not mark the v2 mechanisms.
 - Scoring maps the new fields to registry ids (`FIELD`, `VALUE_TO_PROC`); the mock provider and mock extractor answer them.
   Mock end-to-end: careful scores 1.0, naive 0.0 on fault plans for both mechanisms (tests/unit/test_v2_runner.py). Mock only; no model run yet.
+
+### 2026-12-04: P3 draft config (not frozen)
+
+`configs/pilot/p3-draft.yaml` (from `scripts/draft_p3.py`, replaces the skeleton): 48 confirmatory tasks (24 structural +
+24 registry-v2), views recognition_either / judge_proposal / free_generation / constrained_generation, plan schema v2,
+evaluator e0.3, 7 calls per task x model (2 + 2 + 2 incl. extraction + 1). Prompt hash (`p3_prompt_hash`) and task digest
+pin the exact prompts and gold-relevant latents. Budget placeholder: 48 x 7 x 6 models = 2016 planned, cap planned + 40.
+`run_pilot.py` refuses draft configs. Unfrozen until: human review of the 48 tasks, independent extractor chosen, model
+list fixed, and a P3 runner that checks the two digests. delta_F is the single primary endpoint; the 30 g0.2 lineages stay exploratory.
