@@ -191,3 +191,10 @@ Not done and stated in every config: the human mapping audit and an independent 
 no result may be called confirmatory until the audit. Stronger = 8B and 12B local, still small open models; frontier API models were not used
 (a DeepSeek key in the environment is not used without the user confirming which key, per the standing budget rule).
 Primary endpoint: delta_F on recognition_either. Control-efficiency and own-plan results are secondary, descriptive.
+
+### 2026-12-05: P3 run order revised; gemma3:12b dropped (stated revision, no result seen)
+
+The first qwen3:8b calls took about 60 s each (model 16% on CPU on the 8 GB card shared with the desktop): 480 calls would take about
+8 h, and gemma3:12b (8.2 GB) would be slower still. No P3 result had been analysed. Revision: run the five small models first
+(same configs), qwen3:8b last (it resumes its 26-call ledger), and drop gemma3:12b from P3 as infeasible on this hardware.
+Its frozen config stays in the repo, unrun, so the omission is visible. Caps are unchanged (520 attempts per model).
