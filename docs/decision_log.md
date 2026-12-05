@@ -103,3 +103,11 @@ original mechanisms, their proposal blocks and every frozen p1/p2 prompt hash ar
 - `generators/structural_v2.py` (g0.3-v2): 24 tasks, 6 lineages. Gold verified by simulation in
   tests/unit/test_structural_v2.py. Still unreviewed by a human; counts toward P3 only after the audit.
 - Not yet done: render/score/mock support for the new mechanisms in the runner, and the P3 freeze (prompt hash, caps).
+
+### 2026-12-04: registry v2 wiring: plan schema v2 and scoring
+
+- `PLAN_FIELDS_V2` = the six v1 fields + `covariate_timing` (collider) + `screening_protocol` (preprocessing). Rendering and
+  the extractor take `plan_schema="v2"`; the default stays "v1", so frozen p1/p2 prompts and hashes are unchanged.
+  A P3 run should use v2 for every task, so the two extra fields do not mark the v2 mechanisms.
+- Scoring maps the new fields to registry ids (`FIELD`, `VALUE_TO_PROC`); the mock provider and mock extractor answer them.
+  Mock end-to-end: careful scores 1.0, naive 0.0 on fault plans for both mechanisms (tests/unit/test_v2_runner.py). Mock only; no model run yet.

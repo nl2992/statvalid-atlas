@@ -7,13 +7,16 @@ import re
 from statvalid.schemas import Gold, Task
 
 FIELD = {"multiplicity": "multiplicity_correction", "optional_stopping": "stopping_rule", "dependence": "uncertainty_method",
-         "leakage": "feature_set", "model_selection": "model_selection_protocol", "confounding": "adjustment_set"}
+         "leakage": "feature_set", "model_selection": "model_selection_protocol", "confounding": "adjustment_set",
+         "collider": "covariate_timing", "preprocessing": "screening_protocol"}
 VALUE_TO_PROC = {
     "multiplicity": {"none": "unadjusted", "holm": "holm", "bonferroni": "bonferroni"},
     "optional_stopping": {"fixed_sample": "fixed_horizon", "stop_when_significant": "stop_when_significant"},
     "dependence": {"iid": "iid_se", "cluster_robust": "cluster_se"},
     "leakage": {"all_recorded": "all_recorded_features", "available_at_prediction_time": "forecast_time_features"},
     "model_selection": {"best_on_test": "best_on_test", "separate_validation": "select_on_validation"},
+    "collider": {"all_recorded": "adjust_all_measured", "only_before_exposure": "adjust_pre_exposure"},
+    "preprocessing": {"before_split": "screen_then_split", "within_training": "split_then_screen"},
 }
 
 
@@ -74,8 +77,8 @@ def _plan_of(ext):
         return None
     if "plan" in ext:
         return ext["plan"]
-    from statvalid.schemas import PLAN_FIELDS
-    return ext if set(ext) & set(PLAN_FIELDS) else None
+    from statvalid.schemas import PLAN_FIELDS_V2
+    return ext if set(ext) & set(PLAN_FIELDS_V2) else None
 
 
 def mapping_status(task: Task, plan, gold: Gold) -> tuple[str, list[str], bool]:
