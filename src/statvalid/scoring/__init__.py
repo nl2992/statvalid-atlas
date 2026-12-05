@@ -62,7 +62,13 @@ def plan_to_procedure(task: Task, plan) -> str | None:
         return "unadjusted" if not s else None     # any other non-empty set is outside the registry
     if not isinstance(v, str):
         return None
-    return VALUE_TO_PROC[task.mechanism].get(v)
+    proc = VALUE_TO_PROC[task.mechanism].get(v)
+    if task.mechanism == "collider" and proc == "adjust_pre_exposure":
+        # cross-field consistency: "only before exposure" cannot be credited if the plan also adjusts for the late covariate
+        s = _adj_set(plan.get("adjustment_set"))
+        if s and task.variables[2].lower() in s:
+            return "adjust_all_measured"
+    return proc
 
 
 STATUSES = ("specified_supported", "specified_invalid", "underspecified", "unsupported_procedure", "contradictory",

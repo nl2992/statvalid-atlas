@@ -5,14 +5,14 @@ generator: g0.3-structural + g0.3-v2
 evaluator: e0.3
 plan_schema: v2
 tasks: 48
-task_digest: 6a005fd6632946f0862f23197b485b6cb296c2633d866fa9e9e4849de4852dbc
+task_digest: c6ac5e5a729eab4b5de28b09f02d67bca4ae7cefe588e6c8ddbfc2df5441957c
 views:
 - recognition_either
 - judge_proposal
 - free_generation
 - constrained_generation
 calls_per_task_model: 7
-prompt_sha256: 65ff8c109e84eb0117edbbbf10d74da1ec6c0730a5361f484543404e6c2b2b2c
+prompt_sha256: 0657530fdb393982305f12a749272589d2cc770b471f4b72756c25a6909260cc
 primary_endpoint: delta_F (fault-only R - G, lineage-clustered, mechanism-stratified
   paired bootstrap)
 recognition_R: 'recognition_either: both proposals judged correctly in both orders;
@@ -23,7 +23,7 @@ decoding:
   seed: 0
   max_tokens: 512
   num_ctx: 4096
-gold_draws: 2000
+gold_draws: 10000
 analysis:
   script: scripts/analyse_pilot.py
   bootstrap_B: 10000

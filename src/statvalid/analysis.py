@@ -21,11 +21,11 @@ KEYS = ["model", "mechanism", "condition"]
 
 
 def paired_table(rows: pd.DataFrame, gen_view: str = "free_generation", include_unresolvable: bool = False,
-                 bound_statuses=BOUND_STATUSES) -> pd.DataFrame:
+                 bound_statuses=BOUND_STATUSES, rec_view: str = "recognition") -> pd.DataFrame:
     """One row per (model, task) with R, G, G_hi. Tasks missing either recognition order or the generation row are
     dropped (reported by `summarise` as n_dropped)."""
     d = rows if include_unresolvable else rows[rows.gold_resolvable]
-    rec = d[d.view == "recognition"].groupby(["model", "task_id"]).agg(n=("correct", "size"), R=("correct", "all"))
+    rec = d[d.view == rec_view].groupby(["model", "task_id"]).agg(n=("correct", "size"), R=("correct", "all"))
     rec = rec[rec.n == 2][["R"]]
     gen = d[d.view == gen_view].set_index(["model", "task_id"])
     gen = gen[~gen.index.duplicated()]
@@ -96,7 +96,7 @@ def summarise(rows: pd.DataFrame, B: int = 10000, seed: int = 20261203, **kw) ->
     fr = fr if kw.get("include_unresolvable") else fr[fr.gold_resolvable]
     status = fr.mapping_status.value_counts().to_dict()       # same eligibility as the estimates
     status_n = int(len(fr))
-    rec = rows[rows.view == "recognition"]
+    rec = rows[rows.view == kw.get("rec_view", "recognition")]
     rec = rec if kw.get("include_unresolvable") else rec[rec.gold_resolvable]
     rec_diag = {"single_order_accuracy": {f"{c}/order{v}": float(g.correct.mean()) for (c, v), g in rec.groupby(["condition", "variant"])},
                 "n_per_cell_note": "rows are model x task; descriptive only"}

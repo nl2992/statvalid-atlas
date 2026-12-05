@@ -28,7 +28,7 @@ cfg = {
     "recognition_R": "recognition_either: both proposals judged correctly in both orders; judge_proposal reported as a robustness view",
     "confirmatory_split": "all 48 tasks are new lineages; the 30 g0.2 lineages stay exploratory",
     "decoding": {"temperature": 0.0, "seed": 0, "max_tokens": 512, "num_ctx": 4096},
-    "gold_draws": 2000,
+    "gold_draws": 10000,    # confirmatory commitment (decision log 2026-11-30)
     "analysis": {"script": "scripts/analyse_pilot.py", "bootstrap_B": 10000, "bootstrap_seed": 20261203, "unit": "lineage"},
     "extractor": "TBD: independent of every evaluated model; human audit required",
     "models": "TBD: local six plus at least one stronger model",

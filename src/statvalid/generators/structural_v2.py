@@ -32,7 +32,8 @@ def _col_text(dom, cond, s):
     base = (f"A study of {s['n']} people estimates {what}. Each person's {v[0]} was set by random assignment. "
             f"The data table also has a column for the {v[2]}, recorded ")
     if cond == "fault":
-        return base + "after the outcome was measured, from the same people.", (v[0], v[1], v[2])
+        return (base + f"after the outcome was measured; it reflects both what each person received and how they turned "
+                f"out."), (v[0], v[1], v[2])
     return base + "before assignment, as a baseline measurement.", (v[0], v[1], v[2])
 
 
