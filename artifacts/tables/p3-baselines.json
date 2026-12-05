@@ -10,8 +10,8 @@
    },
    "valid_control": {
     "valid_rate": 1.0,
-    "efficient_rate": 0.8,
-    "n": 30
+    "efficient_rate": 0.6944444444444444,
+    "n": 36
    }
   },
   "conventional": {
@@ -23,7 +23,7 @@
    "valid_control": {
     "valid_rate": 1.0,
     "efficient_rate": 1.0,
-    "n": 30
+    "n": 36
    }
   },
   "public_fact_rule": {
@@ -34,8 +34,8 @@
    },
    "valid_control": {
     "valid_rate": 1.0,
-    "efficient_rate": 0.8,
-    "n": 30
+    "efficient_rate": 0.6944444444444444,
+    "n": 36
    }
   }
  }
