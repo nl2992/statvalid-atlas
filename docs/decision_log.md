@@ -153,3 +153,13 @@ measured" appears but the covariate is a fixed attribute, so adjusting is valid 
 inefficient (efficient rate 0.80 over all 30 controls; the six counter tasks are the 0.20). P3 draft now has 54 tasks,
 8 calls, planned 2592, cap 2632. Remaining gap: no cue-matched counterexamples for multiplicity, dependence or preprocessing;
 those need new registry procedures (e.g. intersection-union testing) and are not built.
+
+### 2026-12-04: cue-matched multiplicity controls (intersection-union)
+
+6 tasks (`generate_counter_mult`, lineages multiplicity-cue-*): k = 4 or 6 outcomes are tested, but the paper concludes only if
+EVERY test reaches significance. Evaluator latent `conclude: "all"`: error = P(falsely rejecting the one true null while the
+others are certain rejections), so unadjusted, Holm and Bonferroni are all valid (<= .05); power = P(all k rejected) at z = 2.8,
+so unadjusted is the efficient choice (k <= 6 keeps the gap above the 0.02 tolerance; k = 20 would tie). Existing multiplicity
+paths are unchanged (test_reference*, test_structural pass). P3 draft: 60 tasks, planned 2880, cap 2920.
+Baselines (e0.3, 2000 draws): reference and keyword rule are valid on every task but efficient on 69% of controls (25 of 36);
+the conventional default is efficient on all controls. Remaining without counterexamples: dependence, preprocessing, optional stopping.

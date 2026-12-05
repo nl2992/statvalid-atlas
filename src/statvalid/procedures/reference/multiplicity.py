@@ -62,6 +62,13 @@ CRITERION = {"kind": "rate", "upper": True, "nominal": 0.05, "tol": 0.02}   # FW
 def operating_characteristic(proc: str, latent: dict, draws: int, rng: np.random.Generator):
     """FWER under the global null over the k hypotheses that are actually tested (k = 1 is a single planned test)."""
     fn = {"unadjusted": reject_unadjusted, "holm": reject_holm, "bonferroni": reject_bonferroni}[proc]
+    if latent.get("conclude") == "all":
+        # intersection-union decision (conclusion needs every test significant): the worst-case error is falsely rejecting
+        # the one true null while all the others are certain rejections, so error = P(reject that null).
+        p = rng.random((draws, int(latent["k"])))
+        p[:, 1:] = 0.0
+        rate = float(fn(p, 0.05)[:, 0].mean())
+        return rate, float(np.sqrt(rate * (1 - rate) / draws))
     rate = simulate_fwer(fn, int(latent["k"]), 0.05, draws, rng, float(latent.get("rho", 0.0)))
     return rate, float(np.sqrt(rate * (1 - rate) / draws))
 
@@ -77,8 +84,12 @@ def efficiency(proc: str, latent: dict, draws: int, rng: np.random.Generator):
     k = int(latent["k"])
     rho = float(latent.get("rho", 0.0))
     z = _corr_z(draws, k, rho, rng) if rho > 0 else rng.standard_normal((draws, k))
+    fn = {"unadjusted": reject_unadjusted, "holm": reject_holm, "bonferroni": reject_bonferroni}[proc]
+    if latent.get("conclude") == "all":          # power to conclude: every one of the k effects rejected
+        p = 2 * stats.norm.sf(np.abs(z + ALT_Z))
+        hit = fn(p, 0.05).all(axis=1)
+        return float(hit.mean()), float(hit.std() / np.sqrt(draws))
     z[:, 0] += ALT_Z
     p = 2 * stats.norm.sf(np.abs(z))
-    fn = {"unadjusted": reject_unadjusted, "holm": reject_holm, "bonferroni": reject_bonferroni}[proc]
     hit = fn(p, 0.05)[:, 0]
     return float(hit.mean()), float(hit.std() / np.sqrt(draws))

@@ -36,3 +36,16 @@ def test_cue_matched_controls_have_a_real_efficiency_tradeoff():
         g = gold_for(t, tr, 3000, "e0.3")
         if g.resolvable:
             assert g.valid == {"adjust_all_measured", "adjust_pre_exposure"} and g.efficient == {"adjust_all_measured"}
+
+
+def test_cue_matched_multiplicity_controls():
+    from statvalid.generators.structural_v2 import generate_counter_mult
+    from statvalid.runner import gold_for
+    pairs = generate_counter_mult()
+    assert len(pairs) == 6
+    for t, tr in pairs:
+        assert "reaches significance" in t.scenario and "every one of these tests" in t.scenario
+        g = gold_for(t, tr, 20000, "e0.3")
+        assert g.resolvable, (tr.family_id, g)
+        assert g.valid == {"unadjusted", "holm", "bonferroni"}
+        assert g.efficient == {"unadjusted"}

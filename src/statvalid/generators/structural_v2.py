@@ -74,6 +74,31 @@ def generate_counter() -> list[tuple[Task, Truth]]:
     return out
 
 
+CUE_MULT_SIZES = [{"k": 4}, {"k": 6}]
+
+
+def generate_counter_mult() -> list[tuple[Task, Truth]]:
+    """Cue-matched multiplicity controls: several outcomes are tested, but the paper concludes only if EVERY test is
+    significant (intersection-union), so no correction is needed. Unadjusted testing is valid and the most powerful;
+    Holm / Bonferroni are valid but lose power to conclude."""
+    from statvalid.generators.structural import MULT_DOMAINS
+    out = []
+    for dom in MULT_DOMAINS:
+        _, v, what = dom
+        for r, s in enumerate(CUE_MULT_SIZES):
+            fid = f"multiplicity-cue-{dom[0]}-valid_control-{r}"
+            tid = _opaque(V2_VERSION, fid)
+            text = (f"Researchers run {what}. They record {s['k']} {v[1]} for each participant and test the {v[0]} against "
+                    f"control on every one. The paper will say the {v[0]} works only if every one of these tests reaches "
+                    f"significance.")
+            task = Task(task_id=tid, mechanism="multiplicity", scenario=text, variables=(v[0],), proposals=procedures("multiplicity"))
+            truth = Truth(task_id=tid, family_id=fid, condition="valid_control", latent={"k": s["k"], "conclude": "all"},
+                          naive_procedure=NAIVE["multiplicity"], eval_seed=int(_opaque("eval", fid), 16) % 2**31,
+                          lineage_id=f"multiplicity-cue-{dom[0]}", pair_id=f"multiplicity-cue-{dom[0]}-{r}")
+            out.append((task, truth))
+    return out
+
+
 def generate_v2() -> list[tuple[Task, Truth]]:
     out = []
     for mech, kind, doms, sizes_ in (("collider", "col", COL_DOMAINS, COL_SIZES), ("preprocessing", "pre", PRE_DOMAINS, PRE_SIZES)):
