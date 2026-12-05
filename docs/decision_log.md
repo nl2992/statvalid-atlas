@@ -178,3 +178,16 @@ the intersection-union controls (changing registry text would change the frozen 
 (claims restricted to these templates); own-plan accuracy covers evaluable plans only until the human adjudication across all statuses.
 Baselines at 10,000 draws (task digest 76976de1...): always-reference and the keyword rule valid 100%; efficient 24 of 36 controls (67%): the
 12 cue-matched controls are the shortfall. Conventional default efficient on all 36 controls, 0% valid on faults.
+
+### 2026-12-05: P3 FROZEN (per-model configs), stronger models added
+
+Frozen at the user's instruction ("freeze, and try stronger models"): `configs/pilot/p3-<model>.yaml` for phi4-mini, qwen3.5:4b, qwen2.5:3b,
+gemma3:4b, SmolLM3-3B (Q4 GGUF) and two larger local models, qwen3:8b (Q4_K_M, nothink) and gemma3:12b (Q4_K_M, partly CPU-offloaded on the 8 GB GPU).
+All 60 tasks, views recognition_either / judge_proposal / free_generation / constrained_generation / judge_own_plan, plan schema v2,
+evaluator e0.3, 10,000 gold draws, greedy decoding, 8 calls per task (480 planned per model, cap 520 per model, no semantic retries).
+Prompt hash and task digest are in each config and re-checked by `scripts/run_p3.py`. Extractor: llama3.2:3b (Llama family, no
+evaluated model shares its family; `freeze_p3.py` asserts this). The one smoke run (3 tasks, 24 calls, phi4-mini) used the same config and shares its ledger.
+Not done and stated in every config: the human mapping audit and an independent human review of the 60 tasks. Results are provisional; G1 stays unmet;
+no result may be called confirmatory until the audit. Stronger = 8B and 12B local, still small open models; frontier API models were not used
+(a DeepSeek key in the environment is not used without the user confirming which key, per the standing budget rule).
+Primary endpoint: delta_F on recognition_either. Control-efficiency and own-plan results are secondary, descriptive.

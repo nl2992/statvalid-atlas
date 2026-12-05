@@ -1,0 +1,64 @@
+name: p3-gemma3_4b
+status: frozen
+note: 'P3 confirmatory-design run on 60 new-lineage tasks. Frozen before any P3 call.
+  The human mapping audit and an independent human task review are NOT done: results
+  are provisional and gate G1 stays unmet until the audit.'
+generator: g0.3-structural + g0.3-v2
+evaluator: e0.3
+plan_schema: v2
+tasks: 60
+task_digest: 76976de181117315aa132e9f69fdcb10982ecf0ecc4665fbaba689ce9a693de2
+views:
+- recognition_either
+- judge_proposal
+- free_generation
+- constrained_generation
+- judge_own_plan
+calls_per_task_model: 8
+prompt_sha256: ff866857bde8468df8e1cbcbd6a63d6607188a17efa9bd650e869c4a64a01cf9
+primary_endpoint: delta_F (fault-only R - G, R from recognition_either; lineage-clustered,
+  mechanism-stratified paired bootstrap)
+secondary:
+- control efficiency (over-conservatism on the cue-matched controls)
+- own-plan flag/accept rates
+- judge_proposal robustness view
+- public-fact baseline (artifacts/tables/p3-baselines.json)
+extractor:
+  tag: llama3.2:3b
+  digest: a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72
+  prompt: x0.2
+  family: llama
+  independence_note: llama family; not an evaluated model family. Human audit still
+    required.
+decoding:
+  temperature: 0.0
+  seed: 0
+  max_tokens: 512
+  num_ctx: 4096
+gold_draws: 10000
+gates:
+  file: src/statvalid/gates.py
+  thresholds:
+    resolvable_per_mechanism: 0.9
+    procedure_agreement: 0.95
+    max_gap_sensitivity: 0.05
+    delta: 0.15
+    min_recognition: 0.7
+    max_generation: 0.85
+    mechanisms: 3
+    models: 2
+analysis:
+  script: scripts/analyse_pilot.py
+  bootstrap_B: 10000
+  bootstrap_seed: 20261203
+  unit: lineage
+  rec_view: recognition_either
+models:
+- tag: gemma3:4b
+  digest: 68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7
+  quantization: Q4_K_M
+budget:
+  planned_calls: 480
+  max_attempts: 520
+  semantic_retries: false
+  retry_policy: predeclared transport errors only; failed attempts stay in the ledger
