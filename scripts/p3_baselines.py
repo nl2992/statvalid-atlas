@@ -22,15 +22,18 @@ def rule(task):
     return REFERENCE[task.mechanism] if CUES[task.mechanism] in task.scenario else NAIVE[task.mechanism]
 
 
-res, eff = {}, {}
+res, eff, excl = {}, {}, 0
 for t, tr in p3_tasks():
     g = gold_for(t, tr, DRAWS, "e0.3")
     if not g.resolvable:
+        excl += 1
         continue
     for name, pick in (("reference", REFERENCE[t.mechanism]), ("conventional", NAIVE[t.mechanism]), ("public_fact_rule", rule(t))):
         res.setdefault(name, {}).setdefault(tr.condition, []).append(pick in g.valid)
         eff.setdefault(name, {}).setdefault(tr.condition, []).append(pick in g.efficient)
 out = {k: {c: {"valid_rate": sum(v) / len(v), "efficient_rate": sum(eff[k][c]) / len(v), "n": len(v)} for c, v in d.items()} for k, d in res.items()}
 p = ROOT / "artifacts/tables/p3-baselines.json"
-p.write_text(json.dumps({"draws": DRAWS, "evaluator": "e0.3", "baselines": out}, indent=1), encoding="utf-8")
+from statvalid.freeze import p3_task_digest
+p.write_text(json.dumps({"draws": DRAWS, "evaluator": "e0.3", "task_digest": p3_task_digest(), "n_tasks": len(p3_tasks()),
+                         "excluded_unresolvable": excl, "baselines": out}, indent=1), encoding="utf-8")
 print(json.dumps(out, indent=1))

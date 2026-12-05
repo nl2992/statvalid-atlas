@@ -40,7 +40,7 @@ def p3_calls_per_task() -> int:
 
 
 def p3_prompt_hash() -> str:
-    """Hash of every P3 prompt (48 tasks x P3 views x variants, plan schema v2) plus the v2 extraction template."""
+    """Hash of every P3 prompt (60 tasks x P3 views x variants, plan schema v2) plus the v2 extraction template."""
     from statvalid.rendering import P3_VIEWS  # noqa: F401  (rendering supports them)
     h = hashlib.sha256()
     for t, _ in p3_tasks():
