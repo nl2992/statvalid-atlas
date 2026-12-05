@@ -1,6 +1,9 @@
 {
- "draws": 2000,
+ "draws": 10000,
  "evaluator": "e0.3",
+ "task_digest": "76976de181117315aa132e9f69fdcb10982ecf0ecc4665fbaba689ce9a693de2",
+ "n_tasks": 60,
+ "excluded_unresolvable": 0,
  "baselines": {
   "reference": {
    "fault": {
@@ -10,7 +13,7 @@
    },
    "valid_control": {
     "valid_rate": 1.0,
-    "efficient_rate": 0.6944444444444444,
+    "efficient_rate": 0.6666666666666666,
     "n": 36
    }
   },
@@ -34,7 +37,7 @@
    },
    "valid_control": {
     "valid_rate": 1.0,
-    "efficient_rate": 0.6944444444444444,
+    "efficient_rate": 0.6666666666666666,
     "n": 36
    }
   }

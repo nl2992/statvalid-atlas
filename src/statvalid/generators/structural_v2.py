@@ -48,11 +48,17 @@ def _pre_text(dom, cond, s):
             f"them, train on {s['n_train']} rows, and report error on the other {s['n_test']} rows."), (v[0], v[1])
 
 
+# plausible fixed attributes that are known baseline predictors of the outcome (round-5 review)
+CUE_ATTR = {"rehab": "age at enrolment", "teaching": "prior-year attainment band", "hiring": "years of prior experience"}
+
+
 def _cue_text(dom, s):
     _, v, what = dom
+    a = CUE_ATTR[dom[0]]
     return (f"A study of {s['n']} people estimates {what}. Each person's {v[0]} was set by random assignment. The data "
-            f"table also has a column for the {v[2]}, recorded after the outcome was measured, on the follow-up form; it is "
-            f"a fixed attribute of each person that nothing in the study could change."), (v[0], v[1], v[2])
+            f"table also has a column for the {a}, copied onto the follow-up form and so recorded after the outcome was "
+            f"measured; it is a fixed attribute of each person that nothing in the study could change, and earlier work "
+            f"found it to be a strong predictor of the {v[1]}."), (v[0], v[1], a)
 
 
 def generate_counter() -> list[tuple[Task, Truth]]:

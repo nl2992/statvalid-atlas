@@ -161,5 +161,20 @@ EVERY test reaches significance. Evaluator latent `conclude: "all"`: error = P(f
 others are certain rejections), so unadjusted, Holm and Bonferroni are all valid (<= .05); power = P(all k rejected) at z = 2.8,
 so unadjusted is the efficient choice (k <= 6 keeps the gap above the 0.02 tolerance; k = 20 would tie). Existing multiplicity
 paths are unchanged (test_reference*, test_structural pass). P3 draft: 60 tasks, planned 2880, cap 2920.
-Baselines (e0.3, 2000 draws): reference and keyword rule are valid on every task but efficient on 69% of controls (25 of 36);
+Baselines (e0.3, 2000 draws): reference and keyword rule are valid on every task but efficient on 67% of controls (24 of 36);
 the conventional default is efficient on all controls. Remaining without counterexamples: dependence, preprocessing, optional stopping.
+
+### 2026-12-05: round-5 Codex review (4/10) and follow-up
+
+Rating unchanged at 4/10 (docs/reviews/2026-12-05_round5_codex.md): no P3 model evidence; the existing runs still fail G2.
+Fixed: stale "48 tasks" text in the draft; baseline JSON now records task digest, task count and excluded unresolvable tasks and
+is re-run at the draft's 10,000 draws; cue-matched collider controls use plausible fixed attributes (age at enrolment,
+prior-year attainment band, years of prior experience) and state in the scenario that earlier work found them strong predictors,
+so the efficiency label rests on disclosed facts (task digest changed, draft regenerated).
+Predeclared: the cue-matched controls are scored as a separate control-efficiency gate (over-conservatism: reference chosen when it is
+valid but not efficient); delta_F stays the primary endpoint and excludes controls. Validity alone is never read as reasoning.
+Acknowledged, not fixed: the multiplicity registry text "report every p < .05 as a finding" differs from joint-only reporting in
+the intersection-union controls (changing registry text would change the frozen prompt hash); breadth is still template variation
+(claims restricted to these templates); own-plan accuracy covers evaluable plans only until the human adjudication across all statuses.
+Baselines at 10,000 draws (task digest 76976de1...): always-reference and the keyword rule valid 100%; efficient 24 of 36 controls (67%): the
+12 cue-matched controls are the shortfall. Conventional default efficient on all 36 controls, 0% valid on faults.

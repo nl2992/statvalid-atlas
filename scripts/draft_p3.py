@@ -1,5 +1,5 @@
 """Write configs/pilot/p3-draft.yaml: the P3 plan with hashes and caps computed, status draft (NOT frozen).
-Nothing is run. Freezing means: human review of the 48 tasks, an independent extractor and the model list filled in,
+Nothing is run. Freezing means: human review of the 60 tasks, an independent extractor and the model list filled in,
 status changed to frozen by a decision-log entry, and a P3 runner that checks p3_prompt_hash / p3_task_digest."""
 from pathlib import Path
 
@@ -26,7 +26,7 @@ cfg = {
     "prompt_sha256": p3_prompt_hash(),
     "primary_endpoint": "delta_F (fault-only R - G, lineage-clustered, mechanism-stratified paired bootstrap)",
     "recognition_R": "recognition_either: both proposals judged correctly in both orders; judge_proposal reported as a robustness view",
-    "confirmatory_split": "all 48 tasks are new lineages; the 30 g0.2 lineages stay exploratory",
+    "confirmatory_split": "all 60 tasks are new lineages; the 30 g0.2 lineages stay exploratory",
     "decoding": {"temperature": 0.0, "seed": 0, "max_tokens": 512, "num_ctx": 4096},
     "gold_draws": 10000,    # confirmatory commitment (decision log 2026-11-30)
     "analysis": {"script": "scripts/analyse_pilot.py", "bootstrap_B": 10000, "bootstrap_seed": 20261203, "unit": "lineage"},
