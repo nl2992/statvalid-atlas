@@ -22,3 +22,24 @@ def test_mock_end_to_end_on_collider(policy, expect):
         assert plans.correct.mean() == 1.0 and (plans.mapping_status.dropna() == "specified_supported").all()
     else:
         assert plans.correct.mean() == 0.0
+
+
+def test_collider_plan_is_inconsistent_if_it_adjusts_for_the_late_covariate():
+    from statvalid.scoring import plan_to_procedure
+    t = PAIRS[0][0]
+    late = t.variables[2]
+    ok = {"covariate_timing": "only_before_exposure", "adjustment_set": []}
+    bad = {"covariate_timing": "only_before_exposure", "adjustment_set": [late]}
+    assert plan_to_procedure(t, ok) == "adjust_pre_exposure"
+    assert plan_to_procedure(t, bad) == "adjust_all_measured"
+
+
+def test_p3_analysis_runs_on_mock_rows():
+    from statvalid.analysis import summarise
+    rows = []
+    for pol in ("careful", "naive"):
+        rows.append(run(MockProvider(pol), draws=1500, pairs=PAIRS, views=["recognition_either", "free_generation"],
+                        plan_schema="v2", extractor=MockProvider(pol)))
+    import pandas as pd
+    s = summarise(pd.concat(rows), B=200, rec_view="recognition_either")
+    assert "fault_only" in s

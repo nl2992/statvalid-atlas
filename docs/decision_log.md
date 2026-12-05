@@ -120,3 +120,14 @@ evaluator e0.3, 7 calls per task x model (2 + 2 + 2 incl. extraction + 1). Promp
 pin the exact prompts and gold-relevant latents. Budget placeholder: 48 x 7 x 6 models = 2016 planned, cap planned + 40.
 `run_pilot.py` refuses draft configs. Unfrozen until: human review of the 48 tasks, independent extractor chosen, model
 list fixed, and a P3 runner that checks the two digests. delta_F is the single primary endpoint; the 30 g0.2 lineages stay exploratory.
+
+### 2026-12-04: round-4 Codex review (4/10) and fixes
+
+Fixed: (1) collider fault text now says the late covariate reflects both what each person received and how they turned out,
+so the disclosed facts support the collider DGP (task digest regenerated); (2) collider scoring checks cross-field
+consistency: `only_before_exposure` plus adjusting for the late covariate is scored as adjust_all_measured; (3) analysis takes
+`rec_view` so P3 can use `recognition_either` (mock end-to-end test); (4) draft gold_draws raised to 10,000 per the
+2026-11-30 confirmatory commitment.
+Open (design work, not done): own-plan judgment view; controls with a real efficiency trade-off; counterexample tasks where
+"exclude late covariates" / "screen within training" are not sufficient; public-fact-rule baseline on the v2 tasks;
+baselines loader still reads g0.2 gold; only 12 lineages in the 48 tasks, so conclusions are limited to these templates.
