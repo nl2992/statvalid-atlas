@@ -85,6 +85,17 @@ def _conventional(task: Task) -> str:
     return NAIVE[task.mechanism]
 
 
+OWN_VIEW = "judge_own_plan"     # P3: the model judges the plan it wrote itself in free_generation (needs that call's text)
+
+
+def render_own_plan(task: Task, plan_text: str) -> str:
+    """Own-plan judgment prompt: same study, the model's own free-text plan, one validity question. Sees no Truth."""
+    intro = _INTRO[_pick(task.task_id, OWN_VIEW, "intro", 2)]
+    return (f"{intro}" + chr(10)*2 + f"Study: {task.scenario}" + chr(10)*2 + "Proposed analysis:" + chr(10) + "<<<" + chr(10) + f"{plan_text}" + chr(10) + ">>>" + chr(10)*2 +
+            "Is this analysis statistically valid for this study (does it give honest error rates, coverage or "
+            'out-of-sample performance)? Answer with JSON {"valid": true | false, "reason": "..."}.')
+
+
 EXTRACTION_PROMPT_VERSION = "x0.2"
 
 

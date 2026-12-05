@@ -12,7 +12,7 @@ def test_draft_matches_code_and_is_not_runnable():
     assert cfg["status"] == "draft_not_frozen"
     assert cfg["tasks"] == len(p3_tasks()) == 48
     assert cfg["prompt_sha256"] == p3_prompt_hash() and cfg["task_digest"] == p3_task_digest()
-    assert cfg["calls_per_task_model"] == p3_calls_per_task() == 7
+    assert cfg["calls_per_task_model"] == p3_calls_per_task() == 8
 
 
 def test_frozen_p1_p2_prompt_hash_unchanged():
