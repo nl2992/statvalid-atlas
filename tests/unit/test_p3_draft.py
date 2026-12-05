@@ -10,7 +10,7 @@ CFG = Path(__file__).resolve().parents[2] / "configs/pilot/p3-draft.yaml"
 def test_draft_matches_code_and_is_not_runnable():
     cfg = yaml.safe_load(CFG.read_text(encoding="utf-8"))
     assert cfg["status"] == "draft_not_frozen"
-    assert cfg["tasks"] == len(p3_tasks()) == 48
+    assert cfg["tasks"] == len(p3_tasks()) == 54
     assert cfg["prompt_sha256"] == p3_prompt_hash() and cfg["task_digest"] == p3_task_digest()
     assert cfg["calls_per_task_model"] == p3_calls_per_task() == 8
 

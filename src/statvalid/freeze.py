@@ -27,10 +27,10 @@ P3_VIEWS_RUN = ["recognition_either", "judge_proposal", "free_generation", "cons
 
 
 def p3_tasks():
-    """The 48 confirmatory P3 tasks: g0.3-structural (24) + g0.3-v2 (24). g0.2 tasks stay exploratory."""
+    """The 54 confirmatory P3 tasks: g0.3-structural (24) + g0.3-v2 (24) + 6 cue-matched collider controls."""
     from statvalid.generators.structural import generate_structural
-    from statvalid.generators.structural_v2 import generate_v2
-    return generate_structural() + generate_v2()
+    from statvalid.generators.structural_v2 import generate_counter, generate_v2
+    return generate_structural() + generate_v2() + generate_counter()
 
 
 def p3_calls_per_task() -> int:

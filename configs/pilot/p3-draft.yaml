@@ -4,8 +4,8 @@ note: No model call may be made from this file. Fields marked TBD block the free
 generator: g0.3-structural + g0.3-v2
 evaluator: e0.3
 plan_schema: v2
-tasks: 48
-task_digest: c6ac5e5a729eab4b5de28b09f02d67bca4ae7cefe588e6c8ddbfc2df5441957c
+tasks: 54
+task_digest: 1c9a9b03ca5ce002f6c9955c1fcc3551554b1724bdfc0e277dba7e0b0d213f6b
 views:
 - recognition_either
 - judge_proposal
@@ -13,7 +13,7 @@ views:
 - constrained_generation
 - judge_own_plan
 calls_per_task_model: 8
-prompt_sha256: f153f5dc55672cd2ee9da645db5ffd0fc234ac0941f2954282580f318ae13b35
+prompt_sha256: 7fa21b6d0797d6e814fd49c8e1a83c1a6aed111daeb7dfdafc17438707e88225
 primary_endpoint: delta_F (fault-only R - G, lineage-clustered, mechanism-stratified
   paired bootstrap)
 recognition_R: 'recognition_either: both proposals judged correctly in both orders;
@@ -36,8 +36,8 @@ human_review:
   tasks_reviewed: false
   mapping_audit_adjudicated: false
 budget:
-  planned_calls: 2304
-  max_attempts: 2344
+  planned_calls: 2592
+  max_attempts: 2632
   semantic_retries: false
-  basis: 48 tasks x 8 calls x 6 models (placeholder count); cap = planned + 40
+  basis: 54 tasks x 8 calls x 6 models (placeholder count); cap = planned + 40
   retry_policy: predeclared transport errors only; failed attempts stay in the ledger
