@@ -31,3 +31,9 @@ flips the pooled sign, results.md). Codex round 6 also found an extractor error 
 - The annotators are not independent of the benchmark authors unless external people are used; say which in the paper.
 - Self-test: `--selftest` builds synthetic annotators from the extractor labels plus noise to check the pipeline only. Its
   numbers mean nothing about the extractor.
+
+## Hand-off (external annotators)
+`artifacts/audit/handoff/`: `annotator1_sheet.csv`, `annotator2_sheet.csv` (each has only the study, plan text, options and
+its own empty label column) and `INSTRUCTIONS.md`. Send only this folder, not a repository clone (the key is in git history
+of commit 8e81ddb). After both return, `scripts/make_adjudication_sheet.py` produces the disagreement-only sheet for the
+adjudicator, who sees no annotator labels. Record who annotated (external, not authors) and any compensation in the paper.
