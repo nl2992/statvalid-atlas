@@ -198,3 +198,10 @@ The first qwen3:8b calls took about 60 s each (model 16% on CPU on the 8 GB card
 8 h, and gemma3:12b (8.2 GB) would be slower still. No P3 result had been analysed. Revision: run the five small models first
 (same configs), qwen3:8b last (it resumes its 26-call ledger), and drop gemma3:12b from P3 as infeasible on this hardware.
 Its frozen config stays in the repo, unrun, so the omission is visible. Caps are unchanged (520 attempts per model).
+
+### 2026-12-05 20:00: P3 transport-error handling (stated, predeclared in the config's retry policy)
+
+Ollama socket timeouts (300 s) killed the qwen3.5:4b run at call 412 and the next three runs within their first calls (one error
+line each, kept in the ledgers). No result was analysed from these partial runs. `run_p3_all.sh` now resumes a run from its
+append-only ledger after a transport error, at most 4 tries per model; errors count toward the 520 cap, nothing is regenerated
+(cached outputs are reused, so no output is ever resampled) and there are no semantic retries. phi4-mini is re-run only to re-write its table from the ledger.
