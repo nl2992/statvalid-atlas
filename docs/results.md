@@ -90,3 +90,12 @@ Run `p3-qwen2.5_3b-3fed32cb` (481 attempts, cap 520). Descriptive only.
 - Own-plan judgment: flag rate on its invalid plans 0.70, accept rate on its valid plans 0.00 (n_valid 36): it rejects every valid plan, i.e. a flag-everything / uninformative judge, accuracy 0.15.
 - Controls: free_generation valid 0.81, valid-but-inefficient 0.11.
 - G0 pass, G1 NOT_EVALUABLE (no audit), G2 fail.
+
+## P3: gemma3:4b finished (provisional, unaudited, one model)
+
+Run `p3-gemma3_4b-ae71fcbe`. Descriptive only.
+- Fault-only: R = 0.17, G = 0.25, delta_F = -0.08 (CI of delta [-0.25, +0.08], includes 0). Both abilities low.
+- Own-plan judgment: flag rate on invalid plans 0.125, accept rate on valid plans 0.03 (n_valid 34), accuracy 0.05: it mostly says "invalid" regardless of the plan.
+- Controls: free_generation valid 0.78, valid-but-inefficient 0.14.
+- G0 pass, G1 NOT_EVALUABLE, G2 fail.
+Running tally, fault-only delta_F: phi4-mini +0.125, qwen3.5:4b +0.29, qwen2.5:3b -0.25, gemma3:4b -0.08. Mixed sign: no consistent recognition-over-generation pattern across these four small models.
