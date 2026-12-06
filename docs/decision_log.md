@@ -205,3 +205,6 @@ Ollama socket timeouts (300 s) killed the qwen3.5:4b run at call 412 and the nex
 line each, kept in the ledgers). No result was analysed from these partial runs. `run_p3_all.sh` now resumes a run from its
 append-only ledger after a transport error, at most 4 tries per model; errors count toward the 520 cap, nothing is regenerated
 (cached outputs are reused, so no output is ever resampled) and there are no semantic retries. phi4-mini is re-run only to re-write its table from the ledger.
+
+## 2026-12-06: SmolLM3 run stalled on extractor timeouts; retry after qwen3:8b
+SmolLM3 (`p3-hf.co_ggml-org_SmolLM3-3B-GGUF_Q4_K_M`) used all 4 predeclared resume tries: 330 attempts in the ledger (285 SmolLM3 ok, 40 extractor ok, 5 extractor errors), no table. The 5 errors are llama3.2:3b socket timeouts on 5 different prompts (not one deterministic prompt); llama3.2:3b answered normally afterwards, so this looks like Ollama stalling while swapping between the two models. Errors count toward the cap of 520 (190 attempts left, 150 needed). Plan: leave qwen3:8b running; afterwards rerun SmolLM3 once more from its ledger via `scripts/run_p3.py` (transport retry, same frozen config; no config change). If it stalls again, report SmolLM3 as not completed rather than patching.
