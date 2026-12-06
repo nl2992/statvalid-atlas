@@ -16,3 +16,4 @@ data/generated/*
 data/private_truth/*
 !data/**/.gitkeep
 artifacts/audit_private/
+artifacts/audit/*_KEY.csv
