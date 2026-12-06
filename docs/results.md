@@ -82,3 +82,11 @@ Run `p3-qwen3.5_4b-8467a12f` (481 attempts incl. 1 transport error, resumed from
 - Generation: free_generation valid on 21% of faults and 89% of controls (22% of control plans valid but not efficient); constrained_generation 0.75 / 1.00.
 Mapping statuses (free_generation): supported 37, invalid 12, underspecified 5, contradictory 4, unsupported 2.
 Consequence for the protocol: delta_F must be reported with the control-side false-alarm rate in the same table; a fault-only headline is not safe.
+
+## P3: qwen2.5:3b finished (provisional, unaudited, one model)
+
+Run `p3-qwen2.5_3b-3fed32cb` (481 attempts, cap 520). Descriptive only.
+- Fault-only: R = 0.04, G = 0.29, delta_F = -0.25 (CI of delta [-0.33, -0.17]): it generates better than it recognises. This is the reverse direction from qwen3.5:4b (+0.29) and phi4-mini (+0.125), so the sign of delta_F is model-dependent in this pool.
+- Own-plan judgment: flag rate on its invalid plans 0.70, accept rate on its valid plans 0.00 (n_valid 36): it rejects every valid plan, i.e. a flag-everything / uninformative judge, accuracy 0.15.
+- Controls: free_generation valid 0.81, valid-but-inefficient 0.11.
+- G0 pass, G1 NOT_EVALUABLE (no audit), G2 fail.
