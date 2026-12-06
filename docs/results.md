@@ -71,3 +71,14 @@ unaudited (G1 not evaluable), no confirmatory claim.
   The model approves nearly anything, which is the same pattern as its recognition behaviour, not evidence of self-knowledge.
 - Control efficiency: free_generation valid on 92% of controls; valid but not efficient on 8% (3 of 36).
 Mapping statuses (free_generation, 60 rows): specified_supported 36, specified_invalid 16, underspecified 4, unsupported 3, contradictory 1.
+
+## P3: qwen3.5:4b finished (provisional, unaudited, one model)
+
+Run `p3-qwen3.5_4b-8467a12f` (481 attempts incl. 1 transport error, resumed from its ledger; cap 520; 0 gold-unresolvable). Descriptive only.
+- delta_F (24 faults): R = 0.50, G = 0.21, delta_F = +0.29 (clustered 95% CI of delta [0.21, 0.38]); G2 fails on the macro including controls.
+- The positive delta_F is largely a **flag-everything bias**, which the controls expose: recognition_either is 0.62 on faults but 0.12 on valid controls;
+  judge_proposal 0.60 on faults but 0.21 on controls; own-plan judgment flags 100% of its 12 invalid plans but also rejects 92% of its 37 valid plans
+  (accept rate 0.08). A model that says "invalid" to nearly everything looks good on faults and bad on controls. Fault-only delta_F alone would overstate recognition.
+- Generation: free_generation valid on 21% of faults and 89% of controls (22% of control plans valid but not efficient); constrained_generation 0.75 / 1.00.
+Mapping statuses (free_generation): supported 37, invalid 12, underspecified 5, contradictory 4, unsupported 2.
+Consequence for the protocol: delta_F must be reported with the control-side false-alarm rate in the same table; a fault-only headline is not safe.
