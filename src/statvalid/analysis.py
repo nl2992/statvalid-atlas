@@ -101,9 +101,11 @@ def summarise(rows: pd.DataFrame, B: int = 10000, seed: int = 20261203, **kw) ->
     rec_diag = {"single_order_accuracy": {f"{c}/order{v}": float(g.correct.mean()) for (c, v), g in rec.groupby(["condition", "variant"])},
                 "n_per_cell_note": "rows are model x task; descriptive only"}
     ft = df[df.condition == "fault"].reset_index(drop=True)
-    fci = bootstrap(ft, ["R", "G", "delta"], B, seed) if len(ft) else {}
+    fci = bootstrap(ft, ["R", "G", "delta", "G_hi", "delta_at_G_hi"], B, seed) if len(ft) else {}
     fault_only = {"ci95": {m: fci[m] for m in fci}, "macro_over_model_mechanism": {m: _macro(ft, m) for m in ("R", "G", "delta", "discrepancy", "reverse")},
                   "pooled": {m: float(ft[m].mean()) for m in ("R", "G", "delta")}, "n": int(len(ft)),
+                  "mapping_sensitivity": {"note": "G_hi also credits unsupported/contradictory/underspecified-style statuses (BOUND_STATUSES); a scenario, not a corrected estimate, and it does not cover extractor errors inside specified_invalid",
+                                          "G_hi": _macro(ft, "G_hi"), "delta_at_G_hi": _macro(ft, "delta_at_G_hi")},
                   "note": "descriptive in P1/P2 (primary endpoint was fixed before these data); candidate primary endpoint delta_F for P3, see docs/protocol_p3_draft.md"}
     return {"n_tasks": len(df), "n_lineages": int(df.lineage_id.nunique()), "n_gold_unresolvable_free_rows": unres,
             "free_rows_per_model": n_all, "bootstrap": {"B": B, "seed": seed}, "estimates": est,
@@ -124,9 +126,19 @@ def own_plan_summary(rows: pd.DataFrame) -> dict | None:
     ev = o[o.own_plan_evaluable == True]    # noqa: E712
     inv, val = ev[ev.own_plan_valid == False], ev[ev.own_plan_valid == True]    # noqa: E712
     f = lambda d, v: (float((d.judged_valid == v).mean()) if len(d) else None)
+    miss = lambda d: int(d.judged_valid.isna().sum())
+    # confusion over evaluable rows; missing = no strict boolean answer (kept as incorrect in the frozen intention-to-evaluate score)
+    conf = {"own_valid": {"accept": int((val.judged_valid == True).sum()), "reject": int((val.judged_valid == False).sum()), "missing": miss(val)},   # noqa: E712
+            "own_invalid": {"accept": int((inv.judged_valid == True).sum()), "reject": int((inv.judged_valid == False).sum()), "missing": miss(inv)}}   # noqa: E712
+    maj = max(len(val), len(inv)) / len(ev) if len(ev) else None
+    bal = None
+    if len(val) and len(inv):
+        bal = float(((val.judged_valid == True).mean() + (inv.judged_valid == False).mean()) / 2)   # noqa: E712
     return {"n_rows": int(len(o)), "n_evaluable": int(len(ev)), "n_own_invalid": int(len(inv)), "n_own_valid": int(len(val)),
             "flag_rate_invalid": f(inv, False), "accept_rate_valid": f(val, True),
-            "accuracy": float(ev.correct.mean()) if len(ev) else None}
+            "accuracy": float(ev.correct.mean()) if len(ev) else None,
+            "confusion": conf, "n_missing": miss(ev), "majority_class_rate": maj, "balanced_accuracy": bal,
+            "note": "rates are intention-to-evaluate: missing answers count as neither accepted nor flagged; balanced_accuracy 0.5 = no discrimination"}
 
 
 def baselines(gold_csv) -> dict:

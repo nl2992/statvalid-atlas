@@ -50,9 +50,13 @@ def g1(rows: pd.DataFrame, summary: dict, audit: pd.DataFrame | None, g=GATES) -
     return {**out, "verdict": "PASS" if ok else "FAIL"}
 
 
-def g2(rows: pd.DataFrame, summary: dict, g=GATES, **kw) -> dict:
+def g2(rows: pd.DataFrame, summary: dict, g=GATES, endpoint: str = "all", **kw) -> dict:
+    """endpoint="all": legacy macro over faults and controls (P1/P2). endpoint="fault_only": the P3 primary delta_F macro."""
     e = summary["estimates"]
     macro = {"delta": e["delta"]["estimate"], "R": e["R"]["estimate"], "G": e["G"]["estimate"]}
+    if endpoint == "fault_only":
+        fo = summary["fault_only"]["macro_over_model_mechanism"]
+        macro = {"delta": fo["delta"], "R": fo["R"], "G": fo["G"]}
     macro_ok = macro["delta"] >= g["delta"] and macro["R"] >= g["min_recognition"] and macro["G"] <= g["max_generation"]
     f = paired_table(rows, **kw)
     f = f[f.condition == "fault"]
@@ -63,12 +67,13 @@ def g2(rows: pd.DataFrame, summary: dict, g=GATES, **kw) -> dict:
     return {"verdict": "PASS" if ok else "FAIL", "macro": macro, "macro_ok": macro_ok,
             "fault_cells_meeting_pattern": [list(i) for i in hit.index], "mechanisms_with_pattern": mechs,
             "models_with_pattern": models,
-            "note": "macro includes controls (where the right recognition answer is 'both'); the cell pattern uses faults only"}
+            "endpoint": endpoint,
+            "note": ("macro over faults only (P3 primary delta_F); " if endpoint == "fault_only" else "macro includes controls (where the right recognition answer is 'both'); ") + "the cell pattern uses faults only"}
 
 
-def gate_report(rows: pd.DataFrame, audit: pd.DataFrame | None = None, B: int = 10000, **kw) -> dict:
+def gate_report(rows: pd.DataFrame, audit: pd.DataFrame | None = None, B: int = 10000, endpoint: str = "all", **kw) -> dict:
     s = summarise(rows, B=B, **kw)
-    r = {"G0": g0(rows), "G1": g1(rows, s, audit), "G2": g2(rows, s, **kw)}
+    r = {"G0": g0(rows), "G1": g1(rows, s, audit), "G2": g2(rows, s, endpoint=endpoint, **kw)}
     gated = r["G0"]["verdict"] == "PASS" and r["G1"]["verdict"] == "PASS"
     r["expand"] = ("candidate: new lineages and cue/own-plan controls" if gated and r["G2"]["verdict"] == "PASS"
                    else "do not expand: " + ", ".join(k for k in ("G0", "G1", "G2") if r[k]["verdict"] != "PASS"))

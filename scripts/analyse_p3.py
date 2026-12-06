@@ -20,7 +20,7 @@ rows = pd.concat([pd.read_csv(x) for x in a.table], ignore_index=True)
 name = "p3-pooled-" + "+".join(Path(x).stem.split("-")[1] for x in a.table) if len(a.table) > 1 else Path(a.table[0]).stem
 kw = {"rec_view": "recognition_either"}
 res = summarise(rows, B=a.B, **kw)
-res["gates"] = gate_report(rows, pd.read_csv(a.audit) if a.audit else None, B=a.B, **kw)
+res["gates"] = gate_report(rows, pd.read_csv(a.audit) if a.audit else None, B=a.B, endpoint="fault_only", **kw)
 fg = rows[(rows.view == "free_generation") & rows.gold_resolvable & (rows.condition == "valid_control")]
 res["control_efficiency"] = {
     "n": int(len(fg)), "valid_rate": float(fg.correct.mean()) if len(fg) else None,
@@ -40,3 +40,5 @@ print("control_efficiency:", {k: v for k, v in res["control_efficiency"].items()
 for k in ("G0", "G1", "G2"):
     print(k, res["gates"][k]["verdict"])
 print("->", out)
+print("fault_only mapping_sensitivity:", json.dumps(res["fault_only"]["mapping_sensitivity"], default=float))
+print("G2 endpoint:", res["gates"]["G2"].get("endpoint"), res["gates"]["G2"]["macro"])
