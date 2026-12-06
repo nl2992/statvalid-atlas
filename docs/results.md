@@ -99,3 +99,12 @@ Run `p3-gemma3_4b-ae71fcbe`. Descriptive only.
 - Controls: free_generation valid 0.78, valid-but-inefficient 0.14.
 - G0 pass, G1 NOT_EVALUABLE, G2 fail.
 Running tally, fault-only delta_F: phi4-mini +0.125, qwen3.5:4b +0.29, qwen2.5:3b -0.25, gemma3:4b -0.08. Mixed sign: no consistent recognition-over-generation pattern across these four small models.
+
+## P3: SmolLM3-3B finished (provisional, unaudited, one model)
+
+Run `p3-hf.co_ggml-org_SmolLM3-3B-GGUF_Q4_K_M-e54a6779` (finished by a manual resume from its ledger after 4 automatic tries hit extractor timeouts; see decision_log 2026-12-06). Descriptive only.
+- Fault-only: R = 0.08, G = 0.125, delta_F = -0.04 (CI of delta [-0.21, +0.08]). Both near floor.
+- Own-plan judgment: flag rate on invalid plans 0.08, accept rate on valid plans 0.94, accuracy 0.68. This is an accept-everything bias, the mirror of qwen3.5/qwen2.5: it says "valid" almost always, so its accuracy comes from the mix of its own plans (31 valid vs 13 invalid), not from discrimination.
+- Controls: free_generation valid 0.78, valid-but-inefficient 0.17.
+- G0 pass, G1 NOT_EVALUABLE, G2 fail.
+Running tally, fault-only delta_F: phi4-mini +0.125, qwen3.5:4b +0.29, qwen2.5:3b -0.25, gemma3:4b -0.08, SmolLM3 -0.04. Own-plan judges are response-biased in both directions across models (accept-all: phi4-mini, SmolLM3; flag-all: qwen3.5, qwen2.5, gemma3), so own-plan accuracy needs a majority-class baseline.
