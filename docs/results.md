@@ -108,3 +108,13 @@ Run `p3-hf.co_ggml-org_SmolLM3-3B-GGUF_Q4_K_M-e54a6779` (finished by a manual re
 - Controls: free_generation valid 0.78, valid-but-inefficient 0.17.
 - G0 pass, G1 NOT_EVALUABLE, G2 fail.
 Running tally, fault-only delta_F: phi4-mini +0.125, qwen3.5:4b +0.29, qwen2.5:3b -0.25, gemma3:4b -0.08, SmolLM3 -0.04. Own-plan judges are response-biased in both directions across models (accept-all: phi4-mini, SmolLM3; flag-all: qwen3.5, qwen2.5, gemma3), so own-plan accuracy needs a majority-class baseline.
+
+## P3: qwen3:8b finished, and all six models pooled (provisional, unaudited)
+
+qwen3:8b (`p3-qwen3_8b-54bb0c28`) finished on the second manual resume from its ledger (4 automatic tries and one manual resume died on Ollama socket timeouts at the same call; config unchanged; 485 ledger lines in total, within cap).
+- qwen3:8b fault-only: R = 0.58, G = 0.17, delta_F = +0.42 (clustered CI of delta [0.25, 0.63]). The only model with a clearly positive delta_F. recognition_either per-view accuracy is 0.71 on faults against 0.35 on valid controls, so it discriminates somewhat, but nowhere near perfectly. Own-plan judgment: flag rate on invalid plans 0.46, accept rate on valid plans 0.65, accuracy 0.60 (less biased than the others). G2 fails (macro includes controls).
+- Per-model fault-only delta_F: qwen3:8b +0.42, qwen3.5:4b +0.29, phi4-mini +0.125, SmolLM3 -0.04, gemma3:4b -0.08, qwen2.5:3b -0.25.
+- Pooled over 6 models (24 fault tasks each, equal weight per model, B = 10000): R = 0.27, G = 0.19, delta_F = +0.076, clustered CI of delta_F [+0.007, +0.139]. Marginally positive, driven by two models (qwen3:8b, qwen3.5:4b); four of six are at or below +0.13. Not evidence of a general recognition-over-generation gap. Gates: G0 pass, G1 NOT_EVALUABLE, G2 fail.
+- Recognition accuracy on faults vs valid controls (recognition_either, correct = judged right): gemma3 0.38/0.32, SmolLM3 0.38/0.00, phi4-mini 0.33/0.46, qwen2.5 0.29/0.43, qwen3.5 0.62/0.12, qwen3 0.71/0.35. A fault-only R above 0.5 comes with low control accuracy for qwen3.5 and qwen3, so part of delta_F is response bias, not recognition. Generation is the reverse: valid on 78-92% of controls but 12-29% of faults, as expected if models write the conventional analysis.
+- Pooled own-plan judgment: flag rate on invalid plans 0.375, accept rate on valid plans 0.44, accuracy 0.42 (n = 280 evaluable): below the majority-class rate (0.74 of evaluable plans are valid), i.e. no usable self-judgment signal.
+- Pooled control efficiency: free-generation plans valid on 83% of valid controls, 15% valid but inefficient.
